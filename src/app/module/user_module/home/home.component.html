@@ -73,7 +73,17 @@
         </div>
     </section>
 
-
+    <!-- Interactive 3D clothing rack hero -->
+    <!-- <app-clothing-rack-3d
+        [products]="rackProducts"
+        [maxItems]="12"
+        headline="Clothes on the rail"
+        subheadline="Hover a garment to inspect it. Drag the rail to browse. Click to open product details."
+        (productSelect)="viewDetails($event, 'data')"
+        (quickView)="onRackQuickView($event)"
+        (wishlistToggle)="onRackWishlist($event)"
+        (shopNow)="scrollToLatestProducts()"
+    ></app-clothing-rack-3d> -->
 
     <!-- marquee -->
     <section class="marquee-section">
@@ -170,7 +180,7 @@
         </div>
     </section>
     <!-- Product Section -->
-    <section class="product-section">
+    <section class="product-section" id="latest-products">
         <div class="w-layout-blockcontainer container-fluid w-container">
             <div class="product-section-wrapper">
                 <div class="product-heading-wrapper">

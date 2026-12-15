@@ -75,6 +75,7 @@ export class SupplierManagementComponent {
     userDialog: boolean = false;
     selectedUser!: any | null;
     supplierList: any[] = [];
+    loading = false;
     exportColumns!: ExportColumn[];
     mode: 'add' | 'edit' | 'view' = 'add';
     currentUserId: string | null = null;
@@ -111,12 +112,19 @@ export class SupplierManagementComponent {
   
     // Category Module
     getSupplierList(): void {
+      this.loading = true;
       this.supplierService.getSupplierList().subscribe((res: any) => {
         this.supplierList = res.result;
+        this.loading = false;
         console.log('this.supplierList: ', this.supplierList);
       }, (error: any) => {
+        this.loading = false;
         this.toast.warning(error.error.message);
       })
+    }
+
+    refreshData(): void {
+      this.getSupplierList();
     }
   
     onGlobalFilter(table: Table, event: Event) {

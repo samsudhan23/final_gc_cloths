@@ -70,6 +70,7 @@ export class DeliveryAddressManagementComponent {
   addressDialog: boolean = false;
   selectedAddress!: any | null;
   addressList: any[] = [];
+  loading = false;
   usersList: any[] = [];
   exportColumns!: ExportColumn[];
   mode: 'add' | 'edit' | 'view' = 'add';
@@ -114,11 +115,18 @@ export class DeliveryAddressManagementComponent {
   }
 
   loadAddresses(): void {
+    this.loading = true;
     this.deliveryAddressService.getAllDeliveryAddresses().subscribe((res: any) => {
       this.addressList = res.result || [];
+      this.loading = false;
     }, (error: any) => {
+      this.loading = false;
       this.toast.warning(error.error?.message || 'Failed to load delivery addresses');
     });
+  }
+
+  refreshData(): void {
+    this.loadAddresses();
   }
 
   loadUsers(): void {

@@ -1,33 +1,282 @@
-.summary-card {
-  text-align: center;
-}
-
-.summary-content {
+.dash {
   display: flex;
   flex-direction: column;
+  gap: 1.25rem;
+}
+
+.dash-header,
+.panel-head,
+.metric-top,
+.dash-filters,
+.pager,
+.mini-stats {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
-.summary-title {
-  font-weight: bold;
-  margin-bottom: 0.5rem;
+.dash-header {
+  flex-wrap: wrap;
 }
 
-.summary-value {
-  font-size: 1.8rem;
+.dash-header h2,
+.panel h3 {
+  margin: 0;
+  color: var(--text-color);
+}
+
+.dash-header p,
+.panel-head p,
+.note {
+  margin: 0.25rem 0 0;
+  color: var(--text-color-secondary);
+  font-size: 0.85rem;
+}
+
+.dash-filters,
+.pager,
+.mini-stats {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.card-grid,
+.chart-grid,
+.split,
+.pay-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.card-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.chart-grid,
+.split,
+.pay-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.metric-card,
+.panel {
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+}
+
+.metric-card {
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.metric-card strong {
+  font-size: 1.45rem;
+  color: var(--text-color);
+}
+
+.metric-card small,
+.metric-card em,
+.pay-grid small,
+.compare small {
+  color: var(--text-color-secondary);
+  font-style: normal;
+}
+
+.metric-card .up {
+  color: #059669;
+}
+
+.metric-card .down {
+  color: #e11d48;
+}
+
+.metric-top i {
   color: var(--primary-color);
 }
 
-.best-sellers {
-  list-style: none;
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.panel h4 {
+  margin: 0.4rem 0 0;
+  font-size: 0.95rem;
+}
+
+.compare {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.compare strong,
+.pay-grid strong {
+  display: block;
+  color: var(--text-color);
+}
+
+.chart-canvas {
+  height: 280px;
+  width: 100%;
+}
+
+:host ::ng-deep .chart-canvas p-chart,
+:host ::ng-deep .chart-canvas .p-chart {
+  display: block;
+  height: 100%;
+}
+
+.chart-canvas.short {
+  height: 240px;
+}
+
+.chart-box h4 {
+  margin: 0 0 0.35rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.7rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--surface-border);
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+
+.product-row,
+.status-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.product-list,
+.status-list,
+.missing {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin: 0;
   padding: 0;
+  list-style: none;
 }
 
-.best-sellers li {
-  padding: 0.5rem 0;
-  border-bottom: 1px solid #ddd;
+.product-row img,
+.thumb {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--surface-ground);
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
 }
 
-.best-sellers li:last-child {
-  border-bottom: none;
+.product-row {
+  justify-content: flex-start;
+}
+
+.product-row strong,
+.product-row small {
+  display: block;
+}
+
+.product-row small,
+.missing li {
+  color: var(--text-color-secondary);
+  font-size: 0.8rem;
+}
+
+.product-stats {
+  margin-left: auto;
+  display: flex;
+  gap: 0.75rem;
+  color: var(--text-color-secondary);
+  font-size: 0.82rem;
+}
+
+.empty,
+.dash-error {
+  padding: 1rem;
+  border-radius: 10px;
+  background: var(--surface-ground);
+  color: var(--text-color-secondary);
+}
+
+.dash-error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  color: #be123c;
+}
+
+button {
+  border: 0;
+  background: transparent;
+  color: var(--primary-color);
+  cursor: pointer;
+}
+
+.pager button,
+.dash-error button {
+  border: 1px solid var(--surface-border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  background: var(--surface-card);
+}
+
+.pager button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 1100px) {
+  .card-grid,
+  .pay-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 800px) {
+  .card-grid,
+  .chart-grid,
+  .split,
+  .pay-grid,
+  .dash-header,
+  .panel-head,
+  .compare {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+
+  .dash-filters,
+  .product-row,
+  .product-stats {
+    align-items: flex-start;
+  }
+
+  .product-stats {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
 }

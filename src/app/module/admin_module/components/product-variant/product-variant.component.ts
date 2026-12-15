@@ -71,6 +71,7 @@ export class ProductVariantComponent {
   selectedUser!: any | null;
   categoryList: any[] = [];
   productVariantList: any[] = [];
+  loading = false;
   exportColumns!: ExportColumn[];
   mode: 'add' | 'edit' | 'view' = 'add';
   currentUserId: string | null = null;
@@ -117,11 +118,18 @@ export class ProductVariantComponent {
 
   // Product Variant Grid
   getProductVariantList(): void {
+    this.loading = true;
     this.productVariantService.getProductVariantList().subscribe((res: any) => {
       this.productVariantList = res.result;
+      this.loading = false;
     }, (error: any) => {
+      this.loading = false;
       this.toast.warning(error.error.message);
     })
+  }
+
+  refreshData(): void {
+    this.getProductVariantList();
   }
 
   onGlobalFilter(table: Table, event: Event) {

@@ -6,13 +6,31 @@ import Aura from '@primeng/themes/aura';
 import { providePrimeNG } from 'primeng/config';
 import { appRoutes } from './app.routes';
 import { provideToastr } from 'ngx-toastr';
+import { AppToastComponent } from './app/shared/components/app-toast/app-toast.component';
 
 export const appConfig: ApplicationConfig = {
     providers: [
         provideRouter(appRoutes, withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }), withEnabledBlockingInitialNavigation()),
         provideHttpClient(withFetch()),
         provideAnimationsAsync(),
-        provideToastr(),
+        provideToastr({
+            toastComponent: AppToastComponent,
+            positionClass: 'toast-top-right',
+            timeOut: 4200,
+            extendedTimeOut: 1400,
+            easeTime: 320,
+            progressBar: true,
+            progressAnimation: 'decreasing',
+            closeButton: true,
+            tapToDismiss: true,
+            newestOnTop: true,
+            preventDuplicates: true,
+            maxOpened: 5,
+            autoDismiss: true,
+            toastClass: 'ngx-toastr app-toast-host',
+            titleClass: 'app-toast__title',
+            messageClass: 'app-toast__message'
+        }),
         providePrimeNG({ theme: { preset: Aura, options: { darkModeSelector: '.app-dark' } } })
     ]
 };
