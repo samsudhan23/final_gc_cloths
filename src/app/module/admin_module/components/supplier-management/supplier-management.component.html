@@ -10,7 +10,7 @@
     </ng-template> -->
 </p-toolbar>
 
-<p-table #dt [value]="supplierList" [rows]="10" [columns]="cols" [paginator]="true" dataKey="_id"
+<p-table #dt [value]="supplierList" [rows]="10" [columns]="cols" [paginator]="true" dataKey="_id" [loading]="loading"
     [globalFilterFields]="['supplierName', 'address', 'contactPerson','price', 'role']"
     [tableStyle]="{ 'min-width': '75rem' }" [(selection)]="selectedUser" [rowHover]="true"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} Categories" [showCurrentPageReport]="true"
@@ -18,10 +18,20 @@
     <ng-template #caption>
         <div class="flex items-center justify-between">
             <h5 class="m-0">Manage Supplier</h5>
-            <p-iconfield>
-                <p-inputicon styleClass="pi pi-search" />
-                <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..." />
-            </p-iconfield>
+            <div class="flex items-center gap-2">
+                <p-button
+                    icon="pi pi-refresh"
+                    [rounded]="true"
+                    [text]="true"
+                    severity="secondary"
+                    [loading]="loading"
+                    (onClick)="refreshData()"
+                />
+                <p-iconfield>
+                    <p-inputicon styleClass="pi pi-search" />
+                    <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..." />
+                </p-iconfield>
+            </div>
         </div>
     </ng-template>
     <ng-template #header>

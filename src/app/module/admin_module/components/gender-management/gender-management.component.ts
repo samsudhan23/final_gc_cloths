@@ -70,6 +70,7 @@ export class GenderManagementComponent {
   userDialog: boolean = false;
   selectedUser!: any | null;
   genderList: any[] = [];
+  loading = false;
   exportColumns!: ExportColumn[];
   mode: 'add' | 'edit' | 'view' = 'add';
   currentUserId: string | null = null;
@@ -97,11 +98,18 @@ export class GenderManagementComponent {
 
   // Gender Module
   loadGenders(): void {
+    this.loading = true;
     this.genderService.getGenderList().subscribe((res: any) => {
       this.genderList = res.result;
+      this.loading = false;
     }, (error: any) => {
+      this.loading = false;
       this.toast.warning(error.error.message);
     })
+  }
+
+  refreshData(): void {
+    this.loadGenders();
   }
 
   onGlobalFilter(table: Table, event: Event) {

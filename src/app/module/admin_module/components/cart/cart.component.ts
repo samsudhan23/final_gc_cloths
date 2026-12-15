@@ -61,6 +61,7 @@ export class CartComponent {
   openDialog: boolean = false;
   selectedUser!: any | null;
   CartList: any[] = [];
+  loading = false;
   productData: any = [];
   usersList: any[] = [];
   mode: 'add' | 'edit' | 'view' = 'add';
@@ -112,13 +113,20 @@ export class CartComponent {
 
   // Category Module
   getCartlist(): void {
+    this.loading = true;
     this.cartService.getCartList().subscribe((res: any) => {
       if (res.success === true || res.code === 200) {
         this.CartList = res.result;
       }
+      this.loading = false;
     }, (error: any) => {
+      this.loading = false;
       this.toast.error(error.message)
     })
+  }
+
+  refreshData(): void {
+    this.getCartlist();
   }
 
   selectProduct(event: any) {

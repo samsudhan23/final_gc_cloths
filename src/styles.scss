@@ -4,6 +4,7 @@
 @use 'primeicons/primeicons.css';
 @use './assets/demo/demo.scss';
 @import '../node_modules/ngx-toastr/toastr.css';
+@import './assets/styles/app-toastr.scss';
 
 :root {
     --heading-font: Manrope, sans-serif;

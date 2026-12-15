@@ -60,6 +60,7 @@ export class WishlistComponent {
   openDialog: boolean = false;
   selectedUser!: any | null;
   wishList: any[] = [];
+  loading = false;
   productData: any = [];
   usersList: any[] = [];
   mode: 'add' | 'edit' | 'view' = 'add';
@@ -107,13 +108,20 @@ export class WishlistComponent {
 
   // Category Module
   getWishlist(): void {
+    this.loading = true;
     this.wishservice.getWishList().subscribe((res: any) => {
       if (res.success === true || res.code === 200) {
         this.wishList = res.result;
       }
+      this.loading = false;
     }, (error: any) => {
+      this.loading = false;
       this.toast.error(error.message)
     })
+  }
+
+  refreshData(): void {
+    this.getWishlist();
   }
 
   onGlobalFilter(table: Table, event: Event) {

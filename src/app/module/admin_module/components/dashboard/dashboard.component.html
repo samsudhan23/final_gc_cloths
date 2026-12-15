@@ -1,128 +1,386 @@
-<div class="grid grid-cols-12 gap-8">
-
-    <div class="col-span-12 lg:col-span-6 xl:col-span-3">
-        <div class="card mb-0">
-            <div class="flex justify-between items-center mb-4">
-                <div>
-                    <span class="block text-muted-color font-medium mb-4">Orders</span>
-                    <div class="text-surface-900 dark:text-surface-0 font-medium text-xl">152</div>
-                </div>
-                <div class="flex items-center justify-center bg-blue-100 dark:bg-blue-400/10 rounded-border"
-                    style="width: 2.5rem; height: 2.5rem">
-                    <i class="pi pi-shopping-cart text-blue-500 !text-xl"></i>
-                </div>
-            </div>
-            <!-- <span class="text-primary font-medium">24 new </span>
-            <span class="text-muted-color">since last visit</span> -->
+<div class="dash">
+    <div class="dash-header">
+        <div>
+            <h2>Business dashboard</h2>
+            <p>Live sales, orders, inventory and customers for the selected period.</p>
         </div>
-    </div>
-    <div class="col-span-12 lg:col-span-6 xl:col-span-3">
-        <div class="card mb-0">
-            <div class="flex justify-between items-center mb-4">
-                <div>
-                    <span class="block text-muted-color font-medium mb-4">Products</span>
-                    <div class="text-surface-900 dark:text-surface-0 font-medium text-xl">{{productData.length}}</div>
-                </div>
-                <div class="flex items-center justify-center bg-orange-100 dark:bg-orange-400/10 rounded-border"
-                    style="width: 2.5rem; height: 2.5rem">
-                    <i class="pi pi-dollar text-orange-500 !text-xl"></i>
-                </div>
-            </div>
-            <!-- <span class="text-primary font-medium">%52+ </span>
-            <span class="text-muted-color">since last week</span> -->
-        </div>
-    </div>
-    <div class="col-span-12 lg:col-span-6 xl:col-span-3">
-        <div class="card mb-0">
-            <div class="flex justify-between items-center mb-4">
-                <div>
-                    <span class="block text-muted-color font-medium mb-4">Admin</span>
-                    <div class="text-surface-900 dark:text-surface-0 font-medium text-xl">{{adminList.length}}</div>
-                </div>
-                <div class="flex items-center justify-center bg-cyan-100 dark:bg-cyan-400/10 rounded-border"
-                    style="width: 2.5rem; height: 2.5rem">
-                    <i class="pi pi-users text-cyan-500 !text-xl"></i>
-                </div>
-            </div>
-            <!-- <span class="text-primary font-medium">520 </span>
-            <span class="text-muted-color">newly registered</span> -->
+        <div class="dash-filters">
+            <p-select
+                [options]="rangeOptions"
+                [(ngModel)]="range"
+                optionLabel="label"
+                optionValue="value"
+                (ngModelChange)="onRangeChange()"
+                appendTo="body"
+            />
+            <ng-container *ngIf="range === 'custom'">
+                <p-datepicker [(ngModel)]="fromDate" dateFormat="dd/mm/yy" placeholder="From" [showIcon]="true" (ngModelChange)="onRangeChange()" />
+                <p-datepicker [(ngModel)]="toDate" dateFormat="dd/mm/yy" placeholder="To" [showIcon]="true" (ngModelChange)="onRangeChange()" />
+            </ng-container>
+            <p-button
+                icon="pi pi-refresh"
+                [rounded]="true"
+                [text]="true"
+                severity="secondary"
+                [loading]="loading"
+                (onClick)="refresh()"
+            />
         </div>
     </div>
 
-     <div class="col-span-12 lg:col-span-6 xl:col-span-3">
-        <div class="card mb-0">
-            <div class="flex justify-between items-center mb-4">
-                <div>
-                    <span class="block text-muted-color font-medium mb-4">Customers</span>
-                    <div class="text-surface-900 dark:text-surface-0 font-medium text-xl">{{usersList.length}}</div>
-                </div>
-                <div class="flex items-center justify-center bg-cyan-100 dark:bg-cyan-400/10 rounded-border"
-                    style="width: 2.5rem; height: 2.5rem">
-                    <i class="pi pi-users text-cyan-500 !text-xl"></i>
-                </div>
-            </div>
-            <!-- <span class="text-primary font-medium">520 </span>
-            <span class="text-muted-color">newly registered</span> -->
+    <div class="dash-error" *ngIf="error">
+        <span>{{ error }}</span>
+        <button type="button" (click)="refresh()">Retry</button>
+    </div>
+
+    <div class="card-grid" *ngIf="loading && !data">
+        <div class="metric-card" *ngFor="let item of [1,2,3,4,5,6,7,8]">
+            <p-skeleton width="40%" height="0.8rem" />
+            <p-skeleton width="60%" height="1.6rem" styleClass="mt-3" />
+            <p-skeleton width="70%" height="0.7rem" styleClass="mt-3" />
         </div>
     </div>
 
-</div>
+    <ng-container *ngIf="data">
+        <div class="card-grid">
+            <button type="button" class="metric-card" *ngFor="let card of cards" (click)="open(card.route)">
+                <div class="metric-top">
+                    <span>{{ card.title }}</span>
+                    <i [class]="card.icon"></i>
+                </div>
+                <strong>{{ card.value }}</strong>
+                <small [class.up]="card.growth > 0" [class.down]="card.growth < 0">{{ growthLabel(card.growth) }}</small>
+                <em>{{ card.hint }}</em>
+            </button>
+        </div>
 
+        <section class="split">
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h3>Inventory health</h3>
+                        <p>Share of products that are not out of stock.</p>
+                    </div>
+                </div>
+                <div #inventoryHost class="chart-canvas short"></div>
+            </div>
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h3>Paid order rate</h3>
+                        <p>No sales target is stored. This gauge is the share of orders that were paid.</p>
+                    </div>
+                </div>
+                <div #paidHost class="chart-canvas short"></div>
+            </div>
+        </section>
 
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h3>Sales and revenue</h3>
+                    <p>Received revenue excludes cancelled, pending and failed payments. Grouped by {{ data.sales.granularity }}.</p>
+                </div>
+                <div class="compare">
+                    <div>
+                        <span>This period</span>
+                        <strong>{{ money(data.sales.current.revenue) }}</strong>
+                        <small>{{ data.sales.current.paidOrders }} paid orders · AOV {{ money(data.sales.current.averageOrderValue) }}</small>
+                    </div>
+                    <div>
+                        <span>Previous period</span>
+                        <strong>{{ money(data.sales.previous.revenue) }}</strong>
+                        <small>{{ data.sales.previous.paidOrders }} paid orders · AOV {{ money(data.sales.previous.averageOrderValue) }}</small>
+                    </div>
+                </div>
+            </div>
+            <div class="chart-grid">
+                <div class="chart-box" *ngIf="hasPositive(data.sales.series, 'revenue'); else emptySales">
+                    <h4>Revenue</h4>
+                    <div #revenueHost class="chart-canvas"></div>
+                </div>
+                <div class="chart-box" *ngIf="hasPositive(data.sales.series, 'orders'); else emptyTrend">
+                    <h4>Sales trend</h4>
+                    <div #salesHost class="chart-canvas"></div>
+                </div>
+                <ng-template #emptySales>
+                    <div class="empty">No received revenue in this period.</div>
+                </ng-template>
+                <ng-template #emptyTrend>
+                    <div class="empty">No orders in this period.</div>
+                </ng-template>
+            </div>
+        </section>
 
+        <section class="split">
+            <div class="panel">
+                <div class="panel-head">
+                    <h3>Order status</h3>
+                </div>
+                <div #statusHost class="chart-canvas short" *ngIf="hasPositive(data.orders.statuses, 'count'); else emptyOrders"></div>
+                <ng-template #emptyOrders><div class="empty">No orders in this period.</div></ng-template>
+                <ul class="status-list">
+                    <li *ngFor="let item of data.orders.statuses">
+                        <span>{{ item.status }}</span>
+                        <strong>{{ item.count }}</strong>
+                    </li>
+                </ul>
+            </div>
+            <div class="panel">
+                <div class="panel-head">
+                    <h3>Payments</h3>
+                </div>
+                <div class="pay-grid">
+                    <div><span>Successful</span><strong>{{ money(data.payments.successful.amount) }}</strong><small>{{ data.payments.successful.count }} paid</small></div>
+                    <div><span>Pending</span><strong>{{ money(data.payments.pending.amount) }}</strong><small>{{ data.payments.pending.count }} unpaid</small></div>
+                    <div><span>Failed</span><strong>{{ money(data.payments.failed.amount) }}</strong><small>{{ data.payments.failed.count }} failed</small></div>
+                    <div><span>Cash on delivery</span><strong>{{ data.payments.cod.count }}</strong><small>{{ money(data.payments.cod.amount) }}</small></div>
+                    <div><span>Online</span><strong>{{ data.payments.online.count }}</strong><small>{{ money(data.payments.online.amount) }}</small></div>
+                    <div><span>Gross sales</span><strong>{{ money(data.payments.grossSales) }}</strong><small>Non-cancelled, including unpaid</small></div>
+                    <div><span>Net revenue</span><strong>{{ money(data.payments.netRevenue) }}</strong><small>Paid and not cancelled</small></div>
+                    <div><span>Profit</span><strong>Not tracked</strong><small>No product cost is stored</small></div>
+                </div>
+                <div #paymentHost class="chart-canvas short" *ngIf="hasPositive(data.orders.paymentMethods, 'count'); else emptyPayments"></div>
+                <ng-template #emptyPayments><div class="empty">No payment activity in this period.</div></ng-template>
+            </div>
+        </section>
 
-<div class="grid p-fluid">
-  <!-- Overview Cards -->
-  <div class="col-12 md:col-3" *ngFor="let card of overviewCards">
-    <p-card class="summary-card">
-      <div class="summary-content">
-        <span class="summary-title">{{ card.title }}</span>
-        <h2 class="summary-value">{{ card.value }}</h2>
-      </div>
-    </p-card>
-  </div>
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h3>Recent orders</h3>
+                    <p>Open Order Management to update an order. Status filters are not supported on that screen yet.</p>
+                </div>
+                <div class="pager">
+                    <button type="button" (click)="changePage(page - 1)" [disabled]="page === 1 || loading">Previous</button>
+                    <span>{{ page }} / {{ totalPages }}</span>
+                    <button type="button" (click)="changePage(page + 1)" [disabled]="page === totalPages || loading">Next</button>
+                </div>
+            </div>
+            <div class="table-wrap" *ngIf="data.orders.recent.length; else emptyRecent">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Method</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let order of data.orders.recent">
+                            <td>{{ order.orderId | slice:-6 }}</td>
+                            <td>{{ order.customerName }}</td>
+                            <td>{{ order.orderDate | date:'dd MMM yyyy' }}</td>
+                            <td>{{ money(order.totalAmount) }}</td>
+                            <td><p-tag [value]="order.paymentMethod || '—'" [severity]="statusSeverity(order.paymentMethod)" /></td>
+                            <td><p-tag [value]="order.paymentStatus || '—'" [severity]="statusSeverity(order.paymentStatus)" /></td>
+                            <td><p-tag [value]="order.orderStatus || '—'" [severity]="statusSeverity(order.orderStatus)" /></td>
+                            <td><button type="button" (click)="open('/admin/orders')">View</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ng-template #emptyRecent><div class="empty">No orders in this period.</div></ng-template>
+        </section>
 
-  <!-- Sales Chart -->
-  <div class="col-12 md:col-8">
-    <p-card header="Monthly Sales Trend">
-      <p-chart type="line" [data]="salesData"></p-chart>
-    </p-card>
-  </div>
+        <section class="split">
+            <div class="panel">
+                <div class="panel-head"><h3>Top selling products</h3></div>
+                <p class="note">{{ data.products.basis }}</p>
+                <div #productHost class="chart-canvas" *ngIf="hasPositive(data.products.topSelling, 'unitsSold')"></div>
+                <div class="product-list" *ngIf="data.products.topSelling.length; else emptyProducts">
+                    <div class="product-row" *ngFor="let product of data.products.topSelling">
+                        <img *ngIf="product.image" [src]="product.image" [alt]="product.productName" />
+                        <div class="thumb" *ngIf="!product.image"><i class="pi pi-image"></i></div>
+                        <div>
+                            <strong>{{ product.productName }}</strong>
+                            <small>{{ product.sku || 'No SKU' }} · {{ product.category || 'Uncategorised' }}</small>
+                        </div>
+                        <div class="product-stats">
+                            <span>{{ product.unitsSold }} sold</span>
+                            <span>{{ money(product.revenue) }}</span>
+                            <span>Stock {{ product.availableStock }}</span>
+                        </div>
+                    </div>
+                </div>
+                <ng-template #emptyProducts><div class="empty">No paid product sales in this period.</div></ng-template>
+            </div>
+            <div class="panel">
+                <div class="panel-head"><h3>Low stock by size</h3></div>
+                <p class="note">{{ data.inventory.basis }} Colors are product attributes, not separate stock quantities.</p>
+                <div #stockHost class="chart-canvas" *ngIf="hasPositive(data.inventory.lowStock, 'quantity')"></div>
+                <div class="product-list" *ngIf="data.inventory.lowStock.length; else stockOk">
+                    <div class="product-row" *ngFor="let item of data.inventory.lowStock">
+                        <img *ngIf="item.image" [src]="item.image" [alt]="item.productName" />
+                        <div class="thumb" *ngIf="!item.image"><i class="pi pi-image"></i></div>
+                        <div>
+                            <strong>{{ item.productName }}</strong>
+                            <small>{{ item.size }} · {{ item.colors.length ? item.colors.join(', ') : 'No color' }} · {{ item.warehouse || 'No warehouse' }}</small>
+                        </div>
+                        <div class="product-stats"><span>{{ item.quantity }} left</span></div>
+                    </div>
+                </div>
+                <ng-template #stockOk><div class="empty">No size is currently at or below {{ data.inventory.threshold }} units.</div></ng-template>
+                <div class="mini-stats">
+                    <span>Total stock {{ data.inventory.totalStock }}</span>
+                    <span>Out of stock {{ data.inventory.outOfStockCount }}</span>
+                    <span>Low-stock products {{ data.inventory.lowStockCount }}</span>
+                </div>
+            </div>
+        </section>
 
-  <!-- Best Selling Products -->
-  <div class="col-12 md:col-4">
-    <p-card header="Top 5 Best Sellers">
-      <ul class="p-list best-sellers">
-        <li *ngFor="let item of bestSellers">
-          {{ item.name }} - {{ item.sales }} sold
-        </li>
-      </ul>
-    </p-card>
-  </div>
+        <section class="split">
+            <div class="panel">
+                <div class="panel-head"><h3>Categories and revenue share</h3></div>
+                <div #categoryHost class="chart-canvas" *ngIf="hasPositive(data.products.categories, 'revenue')"></div>
+                <ul class="status-list" *ngIf="data.products.categories.length; else emptyCategories">
+                    <li *ngFor="let category of data.products.categories">
+                        <span>{{ category.category }}</span>
+                        <strong>{{ category.unitsSold }} · {{ money(category.revenue) }}</strong>
+                    </li>
+                </ul>
+                <ng-template #emptyCategories><div class="empty">No category sales in this period.</div></ng-template>
+                <h4>Highest revenue</h4>
+                <ul class="status-list">
+                    <li *ngFor="let product of data.products.highestRevenue">
+                        <span>{{ product.productName }}</span>
+                        <strong>{{ money(product.revenue) }}</strong>
+                    </li>
+                </ul>
+                <h4>Revenue contribution</h4>
+                <ul class="status-list" *ngIf="data.products.contribution.length; else emptyContribution">
+                    <li *ngFor="let product of data.products.contribution">
+                        <span>{{ product.productName }}</span>
+                        <strong>{{ product.share }}%</strong>
+                    </li>
+                </ul>
+                <ng-template #emptyContribution><div class="empty">No revenue contribution in this period.</div></ng-template>
+            </div>
+            <div class="panel">
+                <div class="panel-head"><h3>Wishlist and products with no sales</h3></div>
+                <p class="note">{{ data.products.totalWishlistItems }} wishlist items. Counts are all current wishlist rows.</p>
+                <div class="product-list" *ngIf="data.products.wishlisted.length; else emptyWish">
+                    <div class="product-row" *ngFor="let product of data.products.wishlisted">
+                        <img *ngIf="product.image" [src]="product.image" [alt]="product.productName" />
+                        <div class="thumb" *ngIf="!product.image"><i class="pi pi-image"></i></div>
+                        <div>
+                            <strong>{{ product.productName }}</strong>
+                            <small>{{ product.sku || 'No SKU' }}</small>
+                        </div>
+                        <div class="product-stats"><span>{{ product.wishlists }} saved</span></div>
+                    </div>
+                </div>
+                <ng-template #emptyWish><div class="empty">No wishlist items yet.</div></ng-template>
+                <h4>Latest products with no paid sales</h4>
+                <ul class="status-list" *ngIf="data.products.zeroSales.length; else allSold">
+                    <li *ngFor="let product of data.products.zeroSales">
+                        <span>{{ product.productName }}</span>
+                        <strong>Stock {{ product.availableStock }}</strong>
+                    </li>
+                </ul>
+                <ng-template #allSold><div class="empty">Every product has a paid sale in this period.</div></ng-template>
+            </div>
+        </section>
 
-  <!-- Recent Orders Table -->
-  <div class="col-12">
-    <p-card header="Recent Orders">
-      <p-table [value]="recentOrders" responsiveLayout="scroll">
-        <ng-template pTemplate="header">
-          <tr>
-            <th>Order ID</th>
-            <th>Customer</th>
-            <th>Product</th>
-            <th>Status</th>
-            <th>Date</th>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-order>
-          <tr>
-            <td>{{ order.id }}</td>
-            <td>{{ order.customer }}</td>
-            <td>{{ order.product }}</td>
-            <td>{{ order.status }}</td>
-            <td>{{ order.date }}</td>
-          </tr>
-        </ng-template>
-      </p-table>
-    </p-card>
-  </div>
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h3>Customers</h3>
+                    <p>{{ data.customers.basis }}</p>
+                </div>
+            </div>
+            <div #customerHost class="chart-canvas" *ngIf="hasPositive(data.customers.registrationTrend, 'count')"></div>
+            <div class="empty" *ngIf="!hasPositive(data.customers.registrationTrend, 'count')">No new customer registrations in this period.</div>
+            <div class="mini-stats">
+                <span>Registered {{ data.customers.totalRegistered }}</span>
+                <span>New {{ data.customers.newCustomers }}</span>
+                <span>Returning {{ data.customers.returningCustomers }}</span>
+                <span>Repeat rate {{ data.customers.repeatPurchaseRate }}%</span>
+                <span>Avg orders {{ data.customers.averageOrdersPerCustomer }}</span>
+            </div>
+            <div class="table-wrap" *ngIf="data.customers.topCustomers.length; else emptyCustomers">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Email</th>
+                            <th>Orders</th>
+                            <th>Purchase amount</th>
+                            <th>Last order</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let customer of data.customers.topCustomers">
+                            <td>{{ customer.name }}</td>
+                            <td>{{ customer.email || '—' }}</td>
+                            <td>{{ customer.orders }}</td>
+                            <td>{{ money(customer.spend) }}</td>
+                            <td>{{ customer.lastOrder | date:'dd MMM yyyy' }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ng-template #emptyCustomers><div class="empty">No paying customers in this period.</div></ng-template>
+        </section>
+
+        <section class="split">
+            <div class="panel">
+                <div class="panel-head"><h3>Shipping and open carts</h3></div>
+                <div class="mini-stats">
+                    <span>Awaiting shipment {{ data.insights.shipping.awaitingShipment }}</span>
+                    <span>Shipped {{ data.insights.shipping.shipped }}</span>
+                    <span>Delivered {{ data.insights.shipping.delivered }}</span>
+                    <span *ngIf="data.insights.shipping.averageDeliveryHours !== null">Avg delivery {{ data.insights.shipping.averageDeliveryHours }} hrs</span>
+                </div>
+                <p class="note">{{ data.insights.shipping.basis }}</p>
+                <div class="mini-stats">
+                    <span>Open carts {{ data.insights.openCarts.count }}</span>
+                    <span>Estimated value {{ money(data.insights.openCarts.estimatedValue) }}</span>
+                </div>
+                <p class="note">{{ data.insights.openCarts.basis }}</p>
+            </div>
+            <div class="panel">
+                <div class="panel-head"><h3>Ratings and recent updates</h3></div>
+                <div class="mini-stats" *ngIf="data.insights.ratings.totalReviews; else noRatings">
+                    <span>Average {{ data.insights.ratings.averageRating }}</span>
+                    <span>Stored ratings {{ data.insights.ratings.totalReviews }}</span>
+                </div>
+                <ng-template #noRatings><div class="empty">No product rating counts are stored yet.</div></ng-template>
+                <ul class="status-list" *ngIf="data.insights.ratings.lowRated.length">
+                    <li *ngFor="let product of data.insights.ratings.lowRated">
+                        <span>{{ product.productName }}</span>
+                        <strong>{{ product.average }} ({{ product.count }})</strong>
+                    </li>
+                </ul>
+                <h4>Recently updated products</h4>
+                <ul class="status-list" *ngIf="data.insights.recentUpdates.products.length; else noProductUpdates">
+                    <li *ngFor="let product of data.insights.recentUpdates.products">
+                        <span>{{ product.productName }}</span>
+                        <strong>{{ product.updatedAt | date:'dd MMM, HH:mm' }}</strong>
+                    </li>
+                </ul>
+                <ng-template #noProductUpdates><div class="empty">No product updates.</div></ng-template>
+                <h4>Recently updated orders</h4>
+                <ul class="status-list" *ngIf="data.insights.recentUpdates.orders.length; else noOrderUpdates">
+                    <li *ngFor="let order of data.insights.recentUpdates.orders">
+                        <span>{{ order.orderId | slice:-6 }} · {{ order.orderStatus }}</span>
+                        <strong>{{ order.updatedAt | date:'dd MMM, HH:mm' }}</strong>
+                    </li>
+                </ul>
+                <ng-template #noOrderUpdates><div class="empty">No order has been updated after it was created.</div></ng-template>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head"><h3>Not available from current data</h3></div>
+            <ul class="missing">
+                <li *ngFor="let item of data.unavailable">{{ item.reason }}</li>
+            </ul>
+        </section>
+    </ng-container>
 </div>
