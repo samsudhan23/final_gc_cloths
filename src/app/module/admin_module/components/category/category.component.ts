@@ -70,6 +70,7 @@ export class CategoryComponent {
   userDialog: boolean = false;
   selectedUser!: any | null;
   categoryList: any[] = [];
+  loading = false;
   exportColumns!: ExportColumn[];
   mode: 'add' | 'edit' | 'view' = 'add';
   currentUserId: string | null = null;
@@ -104,11 +105,18 @@ export class CategoryComponent {
 
   // Category Module
   categoryUsers(): void {
+    this.loading = true;
     this.categoryService.getCategoriesMasterList().subscribe((res: any) => {
       this.categoryList = res.result;
+      this.loading = false;
     }, (error: any) => {
+      this.loading = false;
       this.toast.warning(error.error.message);
     })
+  }
+
+  refreshData(): void {
+    this.categoryUsers();
   }
 
   onGlobalFilter(table: Table, event: Event) {

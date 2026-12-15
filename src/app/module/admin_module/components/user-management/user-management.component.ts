@@ -70,6 +70,7 @@ export class UserManagementComponent {
   userDialog: boolean = false;
   selectedUser!: any | null;
   usersList: any[] = [];
+  loading = false;
   exportColumns!: ExportColumn[];
   mode: 'add' | 'edit' | 'view' = 'add';
   currentUserId: string | null = null;
@@ -118,11 +119,18 @@ export class UserManagementComponent {
 
   // User Module
   loadUsers(): void {
+    this.loading = true;
     this.userService.getUsers().subscribe((res: any) => {
       this.usersList = res.result;
+      this.loading = false;
     }, (error: any) => {
+      this.loading = false;
       this.toast.warning(error.error.message);
     })
+  }
+
+  refreshData(): void {
+    this.loadUsers();
   }
 
   onGlobalFilter(table: Table, event: Event) {

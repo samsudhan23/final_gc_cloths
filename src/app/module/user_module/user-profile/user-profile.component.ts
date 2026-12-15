@@ -28,6 +28,7 @@ interface OrderSummary {
 interface MenuItem {
   key: string;
   label: string;
+  icon: string;
 }
 
 interface Address {
@@ -55,10 +56,10 @@ export class UserProfileComponent {
   };
 
   menuItems: MenuItem[] = [
-    { key: 'orders', label: 'Orders' },
-    { key: 'personal', label: 'My Profile' },
-    { key: 'addresses', label: 'Addresses' },
-    { key: 'signout', label: 'Sign out' }
+    { key: 'orders', label: 'Orders', icon: 'pi pi-shopping-bag' },
+    { key: 'personal', label: 'My Profile', icon: 'pi pi-user' },
+    { key: 'addresses', label: 'Addresses', icon: 'pi pi-map-marker' },
+    { key: 'signout', label: 'Sign out', icon: 'pi pi-sign-out' }
   ];
 
   activeMenu: string = 'orders';

@@ -71,6 +71,7 @@ export class PurchaseOrderComponent {
   selectedUser!: any | null;
   supplierList: any[] = [];
   purchaseOrderList: any[] = [];
+  loading = false;
   exportColumns!: ExportColumn[];
   mode: 'add' | 'edit' | 'view' = 'add';
   currentUserId: string | null = null;
@@ -118,11 +119,18 @@ export class PurchaseOrderComponent {
 
   // Purchase Order Grid
   getPurchaseOrderList(): void {
+    this.loading = true;
     this.purchaseOrderService.getPurchaseOrderList().subscribe((res: any) => {
       this.purchaseOrderList = res.result;
+      this.loading = false;
     }, (error: any) => {
+      this.loading = false;
       this.toast.warning(error.error.message);
     })
+  }
+
+  refreshData(): void {
+    this.getPurchaseOrderList();
   }
 
   onGlobalFilter(table: Table, event: Event) {

@@ -1,0 +1,65 @@
+/* Premium toast container overrides for ngx-toastr */
+#toast-container {
+  pointer-events: none;
+  z-index: 11000 !important;
+  padding: 12px;
+}
+
+#toast-container.toast-top-right {
+  top: 16px;
+  right: 16px;
+}
+
+#toast-container.toast-top-left {
+  top: 16px;
+  left: 16px;
+}
+
+#toast-container.toast-top-center,
+#toast-container.toast-top-full-width {
+  top: 16px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: auto;
+  max-width: calc(100vw - 24px);
+}
+
+#toast-container > .ngx-toastr,
+#toast-container > .toast {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+#toast-container > .toast-success,
+#toast-container > .toast-error,
+#toast-container > .toast-info,
+#toast-container > .toast-warning {
+  background-image: none !important;
+}
+
+@media (max-width: 640px) {
+  #toast-container.toast-top-right,
+  #toast-container.toast-top-left,
+  #toast-container.toast-top-center,
+  #toast-container.toast-top-full-width {
+    top: 10px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: calc(100vw - 20px);
+    max-width: calc(100vw - 20px);
+    padding: 0;
+  }
+
+  #toast-container > app-toast,
+  #toast-container > .ngx-toastr {
+    width: 100% !important;
+  }
+}

@@ -69,6 +69,7 @@ export class WarehouseComponent {
   userDialog: boolean = false;
   selectedUser!: any | null;
   warehouseList: any[] = [];
+  loading = false;
   exportColumns!: ExportColumn[];
   mode: 'add' | 'edit' | 'view' = 'add';
   currentUserId: string | null = null;
@@ -106,12 +107,19 @@ export class WarehouseComponent {
 
   // Category Module
   getWarehouseList(): void {
+    this.loading = true;
     this.warehouseService.getWareHouseList().subscribe((res: any) => {
       this.warehouseList = res.result;
+      this.loading = false;
       console.log('this.warehouseList: ', this.warehouseList);
     }, (error: any) => {
+      this.loading = false;
       this.toast.warning(error.error.message);
     })
+  }
+
+  refreshData(): void {
+    this.getWarehouseList();
   }
 
   onGlobalFilter(table: Table, event: Event) {

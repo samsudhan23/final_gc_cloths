@@ -66,6 +66,7 @@ export class OrderManagementComponent {
   usersList: any[] = [];
   productData: any = [];
   orderList: any[] = [];
+  loading = false;
   mode: 'add' | 'edit' | 'view' = 'add';
   currentId: string | null = null;
   orderForm: FormGroup;
@@ -120,11 +121,18 @@ export class OrderManagementComponent {
 
   // Category Module
   loadOrderList(): void {
+    this.loading = true;
     this.orderService.getOrderslist().subscribe((res: any) => {
       this.orderList = res.result;
+      this.loading = false;
     }, (error: any) => {
+      this.loading = false;
       this.toast.error(error.message)
     })
+  }
+
+  refreshData(): void {
+    this.loadOrderList();
   }
 
   selectProduct(event: any) {

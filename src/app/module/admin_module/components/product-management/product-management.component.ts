@@ -90,6 +90,7 @@ export class ProductManagementComponent {
   ];
   productForm!: FormGroup;
   productData: Products[] = [];
+  loading = false;
   categoryList: any[] = [];
   warehouseList: any[] = [];
   genderList: Gender[] = [];
@@ -198,12 +199,19 @@ export class ProductManagementComponent {
   }
 
   productList() {
+    this.loading = true;
     this.product.getProductlist().subscribe((res: apiResponse) => {
       if (res.success === true || res.code === 200) {
         this.productData = res.result
       }
-
+      this.loading = false;
+    }, () => {
+      this.loading = false;
     })
+  }
+
+  refreshData(): void {
+    this.productList();
   }
   onGalleryChanged(updated: any[]): void {
     this.galleryFiles = [...updated];

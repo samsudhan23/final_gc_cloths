@@ -1,0 +1,40 @@
+<div class="app-toast" [attr.data-kind]="kind" role="status" aria-live="polite">
+  <div class="app-toast__icon" aria-hidden="true">
+    <i [class]="icon"></i>
+  </div>
+
+  <div class="app-toast__body">
+    <div class="app-toast__title">
+      {{ heading }}
+      <span *ngIf="duplicatesCount">· {{ duplicatesCount + 1 }}</span>
+    </div>
+    <div
+      *ngIf="message && options.enableHtml"
+      class="app-toast__message"
+      role="alert"
+      [innerHTML]="message"
+    ></div>
+    <div
+      *ngIf="message && !options.enableHtml"
+      class="app-toast__message"
+      role="alert"
+      [attr.aria-label]="message"
+    >
+      {{ message }}
+    </div>
+  </div>
+
+  <button
+    *ngIf="options.closeButton"
+    type="button"
+    class="app-toast__close"
+    aria-label="Close notification"
+    (click)="close($event)"
+  >
+    <i class="pi pi-times" aria-hidden="true"></i>
+  </button>
+
+  <div class="app-toast__progress" *ngIf="options.progressBar" aria-hidden="true">
+    <span [style.width.%]="width()"></span>
+  </div>
+</div>
