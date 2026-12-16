@@ -54,6 +54,17 @@ export class AppLayout {
         this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
             this.hideMenu();
         });
+
+        // Recover from a stuck mobile mask / blocked scroll (page looks frozen, clicks ignored).
+        if (typeof document !== 'undefined') {
+            document.body.classList.remove('blocked-scroll');
+            this.layoutService.layoutState.update((prev) => ({
+                ...prev,
+                overlayMenuActive: false,
+                staticMenuMobileActive: false,
+                menuHoverActive: false
+            }));
+        }
     }
 
     isOutsideClicked(event: MouseEvent) {
