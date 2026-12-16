@@ -1,4 +1,4 @@
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { ApplicationConfig } from '@angular/core';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideRouter, withEnabledBlockingInitialNavigation, withInMemoryScrolling } from '@angular/router';
@@ -11,7 +11,9 @@ import { AppToastComponent } from './app/shared/components/app-toast/app-toast.c
 export const appConfig: ApplicationConfig = {
     providers: [
         provideRouter(appRoutes, withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }), withEnabledBlockingInitialNavigation()),
-        provideHttpClient(withFetch()),
+        // XHR (default) keeps responses inside NgZone so dashboard/UI updates after 200s.
+        // withFetch() was leaving the page stuck on skeletons even when Network showed 200.
+        provideHttpClient(),
         provideAnimationsAsync(),
         provideToastr({
             toastComponent: AppToastComponent,

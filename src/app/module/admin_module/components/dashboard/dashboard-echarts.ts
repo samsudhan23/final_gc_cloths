@@ -1,6 +1,6 @@
 import { graphic, use, type EChartsCoreOption } from 'echarts/core';
 import { BarChart, GaugeChart, LineChart, PieChart, TreemapChart } from 'echarts/charts';
-import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components';
+import { GridComponent, LegendComponent, TitleComponent, TooltipComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 
 use([
@@ -12,6 +12,7 @@ use([
   GridComponent,
   TooltipComponent,
   LegendComponent,
+  TitleComponent,
   CanvasRenderer
 ]);
 
@@ -90,9 +91,9 @@ function hasValue(rows: any[], key: string): boolean {
 function base(reducedMotion: boolean): Pick<EChartsCoreOption, 'animation' | 'animationDuration' | 'animationEasing' | 'animationDurationUpdate'> {
   return {
     animation: !reducedMotion,
-    animationDuration: reducedMotion ? 0 : 1200,
+    animationDuration: reducedMotion ? 0 : 450,
     animationEasing: 'cubicOut',
-    animationDurationUpdate: reducedMotion ? 0 : 800
+    animationDurationUpdate: reducedMotion ? 0 : 300
   };
 }
 

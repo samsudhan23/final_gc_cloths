@@ -1,5 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  ElementRef,
+  HostListener,
+  NgZone,
+  OnDestroy,
+  OnInit,
+  ViewChild
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -63,19 +73,26 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private readonly load$ = new Subject<void>();
   private charts: ECharts[] = [];
+  private paintTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private dashboardService: AdminDashboardService,
     private router: Router,
-    private destroyRef: DestroyRef
+    private destroyRef: DestroyRef,
+    private cdr: ChangeDetectorRef,
+    private zone: NgZone
   ) {}
 
   ngOnInit(): void {
+    // Clear any stuck mobile menu mask that blocks clicks across the admin shell.
+    this.clearStuckLayoutMask();
+
     this.load$
       .pipe(
         switchMap(() => {
           this.loading = true;
           this.error = '';
+          this.cdr.markForCheck();
           return this.dashboardService.getDashboard({
             range: this.range,
             from: this.range === 'custom' ? this.toParam(this.fromDate) : undefined,
@@ -89,25 +106,30 @@ export class DashboardComponent implements OnInit, OnDestroy {
             }),
             finalize(() => {
               this.loading = false;
+              this.cdr.markForCheck();
             })
           );
         }),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((response) => {
-        if (!response?.result) {
-          return;
-        }
-        this.data = response.result;
-        setTimeout(() => this.paintCharts());
+        this.zone.run(() => {
+          if (!response?.result) {
+            this.cdr.detectChanges();
+            return;
+          }
+          // Bind metrics immediately so the page is usable even if charts fail.
+          this.data = response.result;
+          this.loading = false;
+          this.cdr.detectChanges();
+          this.schedulePaintCharts();
+        });
       });
     this.load$.next();
   }
 
   refresh(): void {
-    if (this.loading) {
-      return;
-    }
+    // Always allow refresh — switchMap cancels any in-flight request.
     this.load$.next();
   }
 
@@ -174,14 +196,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
       return [];
     }
     return [
-      { title: 'Total Revenue', value: this.money(summary.revenue.value), growth: summary.revenue.growth, hint: 'Paid orders only', icon: 'pi pi-wallet', route: '/admin/orders' },
-      { title: 'Total Orders', value: summary.orders.value, growth: summary.orders.growth, hint: 'All orders in range', icon: 'pi pi-shopping-bag', route: '/admin/orders' },
-      { title: 'Total Customers', value: summary.customers.value, growth: summary.customers.growth, hint: `${summary.customers.newInPeriod} new in this period`, icon: 'pi pi-users', route: '/admin/users' },
-      { title: 'Total Products', value: summary.products.value, growth: summary.products.growth, hint: `${summary.products.newInPeriod} added in this period`, icon: 'pi pi-box', route: '/admin/products' },
-      { title: 'Placed Orders', value: summary.placedOrders.value, growth: summary.placedOrders.growth, hint: 'Status: Placed', icon: 'pi pi-clock', route: '/admin/orders' },
-      { title: 'Low Stock', value: summary.lowStock.value, growth: summary.lowStock.growth, hint: `At or below ${summary.lowStock.threshold} units`, icon: 'pi pi-exclamation-triangle', route: '/admin/products' },
-      { title: 'Delivered', value: summary.delivered.value, growth: summary.delivered.growth, hint: 'Delivered in this period', icon: 'pi pi-check-circle', route: '/admin/orders' },
-      { title: 'Cancelled', value: summary.cancelled.value, growth: summary.cancelled.growth, hint: 'Cancelled in this period', icon: 'pi pi-times-circle', route: '/admin/orders' }
+      { title: 'Total Revenue', value: this.money(summary.revenue?.value), growth: summary.revenue?.growth, hint: 'Paid orders only', icon: 'pi pi-wallet', route: '/admin/orders' },
+      { title: 'Total Orders', value: summary.orders?.value ?? 0, growth: summary.orders?.growth, hint: 'All orders in range', icon: 'pi pi-shopping-bag', route: '/admin/orders' },
+      { title: 'Total Customers', value: summary.customers?.value ?? 0, growth: summary.customers?.growth, hint: `${summary.customers?.newInPeriod ?? 0} new in this period`, icon: 'pi pi-users', route: '/admin/users' },
+      { title: 'Total Products', value: summary.products?.value ?? 0, growth: summary.products?.growth, hint: `${summary.products?.newInPeriod ?? 0} added in this period`, icon: 'pi pi-box', route: '/admin/products' },
+      { title: 'Placed Orders', value: summary.placedOrders?.value ?? 0, growth: summary.placedOrders?.growth, hint: 'Status: Placed', icon: 'pi pi-clock', route: '/admin/orders' },
+      { title: 'Low Stock', value: summary.lowStock?.value ?? 0, growth: summary.lowStock?.growth, hint: `At or below ${summary.lowStock?.threshold ?? 5} units`, icon: 'pi pi-exclamation-triangle', route: '/admin/products' },
+      { title: 'Delivered', value: summary.delivered?.value ?? 0, growth: summary.delivered?.growth, hint: 'Delivered in this period', icon: 'pi pi-check-circle', route: '/admin/orders' },
+      { title: 'Cancelled', value: summary.cancelled?.value ?? 0, growth: summary.cancelled?.growth, hint: 'Cancelled in this period', icon: 'pi pi-times-circle', route: '/admin/orders' }
     ];
   }
 
@@ -191,6 +213,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.paintTimer) {
+      clearTimeout(this.paintTimer);
+      this.paintTimer = null;
+    }
     this.disposeCharts();
   }
 
@@ -203,8 +229,27 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return (rows || []).some((row) => Number(row?.[key]) > 0);
   }
 
+  private schedulePaintCharts(): void {
+    if (this.paintTimer) {
+      clearTimeout(this.paintTimer);
+    }
+    // Wait for *ngIf hosts to exist, then paint outside Angular to avoid UI jank.
+    this.paintTimer = setTimeout(() => {
+      this.zone.runOutsideAngular(() => {
+        try {
+          this.paintCharts();
+        } catch (err) {
+          console.error('Dashboard charts failed:', err);
+        }
+      });
+    }, 50);
+  }
+
   private paintCharts(): void {
     this.disposeCharts();
+    if (!this.data) {
+      return;
+    }
     const charts = buildDashboardCharts(this.data, this.reducedMotion(), (value) => this.money(value));
     this.mount(this.revenueHost, charts.revenue);
     this.mount(this.salesHost, charts.sales);
@@ -216,25 +261,48 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.mount(this.stockHost, charts.lowStock);
     this.mount(this.inventoryHost, charts.inventory);
     this.mount(this.paidHost, charts.paidRate);
-    requestAnimationFrame(() => this.charts.forEach((chart) => chart.resize()));
+    requestAnimationFrame(() => this.charts.forEach((chart) => {
+      try {
+        chart.resize();
+      } catch {
+        /* ignore disposed charts */
+      }
+    }));
   }
 
   private mount(host: ElementRef<HTMLDivElement> | undefined, option: EChartsCoreOption | null): void {
     if (!host?.nativeElement || !option) {
       return;
     }
-    const chart = init(host.nativeElement);
-    chart.setOption(option, true);
-    this.charts.push(chart);
+    try {
+      const chart = init(host.nativeElement);
+      chart.setOption(option, true);
+      this.charts.push(chart);
+    } catch (err) {
+      console.error('Failed to mount dashboard chart:', err);
+    }
   }
 
   private disposeCharts(): void {
-    this.charts.forEach((chart) => chart.dispose());
+    this.charts.forEach((chart) => {
+      try {
+        chart.dispose();
+      } catch {
+        /* ignore */
+      }
+    });
     this.charts = [];
   }
 
   private reducedMotion(): boolean {
     return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  private clearStuckLayoutMask(): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    document.body.classList.remove('blocked-scroll');
   }
 
   private toParam(value: Date | null): string | undefined {
