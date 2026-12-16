@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, TimeoutError, throwError } from 'rxjs';
+import { catchError, timeout } from 'rxjs/operators';
 import { enviornment } from '../../../../../environment/environment';
 
 export interface DashboardQuery {
@@ -15,6 +16,8 @@ export interface DashboardQuery {
   providedIn: 'root'
 })
 export class AdminDashboardService {
+  private readonly requestTimeoutMs = 20000;
+
   constructor(private http: HttpClient) {}
 
   getDashboard(query: DashboardQuery): Observable<any> {
@@ -32,19 +35,35 @@ export class AdminDashboardService {
       params = params.set('limit', String(query.limit));
     }
 
-    const user = this.currentUser();
+    const userId = this.currentUserId();
+    const headers: Record<string, string> = {};
+    if (userId) {
+      headers['x-user-id'] = userId;
+    }
+
     return this.http.get<any>(`${enviornment.url}admin/dashboard`, {
       params,
-      headers: user?.id ? { 'x-user-id': user.id } : {}
-    });
+      headers
+    }).pipe(
+      timeout(this.requestTimeoutMs),
+      catchError((error) => {
+        if (error instanceof TimeoutError) {
+          return throwError(() => ({
+            error: { message: 'Dashboard request timed out. Please refresh and try again.' }
+          }));
+        }
+        return throwError(() => error);
+      })
+    );
   }
 
-  private currentUser(): any {
+  private currentUserId(): string | null {
     if (typeof window === 'undefined') {
       return null;
     }
     try {
-      return JSON.parse(localStorage.getItem('role') || 'null');
+      const user = JSON.parse(localStorage.getItem('role') || 'null');
+      return user?.id || user?._id || null;
     } catch {
       return null;
     }
