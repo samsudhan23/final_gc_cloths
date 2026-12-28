@@ -15,6 +15,13 @@
         <div class="flex items-center justify-between">
             <h5 class="m-0">Manage Orders</h5>
             <div class="flex items-center gap-2">
+                <app-excel-export-button
+                    fileName="orders"
+                    sheetName="Orders"
+                    [columns]="excelColumns"
+                    [table]="dt"
+                    [rows]="orderList"
+                />
                 <p-button
                     icon="pi pi-refresh"
                     [rounded]="true"

@@ -15,6 +15,13 @@
         <div class="flex items-center justify-between">
             <h5 class="m-0">Manage Genders</h5>
             <div class="flex items-center gap-2">
+                <app-excel-export-button
+                    fileName="genders"
+                    sheetName="Genders"
+                    [columns]="excelColumns"
+                    [table]="dt"
+                    [rows]="genderList"
+                />
                 <p-button
                     icon="pi pi-refresh"
                     [rounded]="true"

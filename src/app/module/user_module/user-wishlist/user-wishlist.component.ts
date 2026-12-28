@@ -14,10 +14,11 @@ import { EncryptionService } from '../../../shared/service/encryption.service';
 import { CartService } from '../../admin_module/service/cartService/cart.service';
 import { apiResponse } from '../../../shared/interface/response';
 import { QuickViewComponent } from '../../../shared/components/quick-view/quick-view.component';
+import { WishlistHeartComponent } from '../../../shared/components/wishlist-heart/wishlist-heart.component';
 
 @Component({
   selector: 'app-user-wishlist',
-  imports: [CommonModule, BadgeModule, AvatarModule, InputTextModule, TabsModule, ButtonModule, RouterModule,QuickViewComponent],
+  imports: [CommonModule, BadgeModule, AvatarModule, InputTextModule, TabsModule, ButtonModule, RouterModule,QuickViewComponent, WishlistHeartComponent],
   templateUrl: './user-wishlist.component.html',
   styleUrl: './user-wishlist.component.scss'
 })
@@ -134,6 +135,9 @@ export class UserWishlistComponent {
           
           this.totalList = this.wishListData.length || 0;
           this.wishlistService.getLengthOfWishlist(this.totalList);
+          this.wishlistService.refreshWishlistPopularity(() => {
+            this.wishlistService.applyPopularityToProducts(this.wishListData);
+          });
         } else {
           this.wishListData = [];
           this.totalList = 0;
@@ -182,6 +186,9 @@ export class UserWishlistComponent {
         
         this.totalList = this.wishListData.length || 0;
         this.wishlistService.getLengthOfWishlist(this.totalList);
+        this.wishlistService.refreshWishlistPopularity(() => {
+          this.wishlistService.applyPopularityToProducts(this.wishListData);
+        });
       }, (error: any) => {
         console.error('Error fetching products:', error);
         // Fallback: use stored product data from localStorage
@@ -264,6 +271,7 @@ export class UserWishlistComponent {
           next: (res: any) => {
             if (res.code === 200 && res.success === true) {
               this.toast.success('Removed from wishlist');
+              this.wishlistService.refreshWishlistPopularity();
               this.getWishlistdetails(); // Refresh list
             } else {
               this.toast.error(res.message || 'Failed to remove from wishlist');

@@ -15,6 +15,13 @@
         <div class="flex items-center justify-between">
             <h5 class="m-0">Manage Delivery Addresses</h5>
             <div class="flex items-center gap-2">
+                <app-excel-export-button
+                    fileName="delivery-addresses"
+                    sheetName="Delivery Addresses"
+                    [columns]="excelColumns"
+                    [table]="dt"
+                    [rows]="addressList"
+                />
                 <p-button
                     icon="pi pi-refresh"
                     [rounded]="true"

@@ -1,3 +1,5 @@
+import { ExcelExportButtonComponent } from '../../shared/excel-export/excel-export-button.component';
+import { ExcelColumn } from '../../shared/excel-export/excel-export.types';
 import { Component, ViewChild } from '@angular/core';
 import { IconFieldModule } from 'primeng/iconfield';
 import { SelectModule } from 'primeng/select';
@@ -49,7 +51,8 @@ import { AdminProductService } from '../../service/productService/admin-product.
     ConfirmDialogModule,
     DatePickerModule,
     CheckboxModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    ExcelExportButtonComponent
   ],
   providers: [CustomerService, ConfirmationService, MessageService, UserService, AdminProductService],
   templateUrl: './wishlist.component.html',
@@ -57,6 +60,12 @@ import { AdminProductService } from '../../service/productService/admin-product.
 })
 export class WishlistComponent {
   @ViewChild('dt') dt!: Table;
+  excelColumns: ExcelColumn[] = [
+    { header: 'User', value: (item) => item?.userId?.name },
+    { header: 'Product Name', value: (item) => item?.productId?.productName },
+    { header: 'Created Date', field: 'createdAt', type: 'datetime' },
+    { header: 'Updated Date', field: 'updatedAt', type: 'datetime' }
+  ];
   openDialog: boolean = false;
   selectedUser!: any | null;
   wishList: any[] = [];

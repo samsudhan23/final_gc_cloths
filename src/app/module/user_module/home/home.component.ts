@@ -15,12 +15,13 @@ import { CategoryService } from '../../admin_module/service/category/category.se
 import { WishlistService } from '../../admin_module/service/wishlistService/wishlist.service';
 import { EncryptionService } from '../../../shared/service/encryption.service';
 import { QuickViewComponent } from '../../../shared/components/quick-view/quick-view.component';
+import { WishlistHeartComponent } from '../../../shared/components/wishlist-heart/wishlist-heart.component';
 
 declare function showAlert(): void;
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, BadgeModule, AvatarModule, InputTextModule, Carousel, TabsModule, ButtonModule, RouterModule, QuickViewComponent],
+  imports: [CommonModule, BadgeModule, AvatarModule, InputTextModule, Carousel, TabsModule, ButtonModule, RouterModule, QuickViewComponent, WishlistHeartComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'

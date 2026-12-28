@@ -19,6 +19,13 @@
         <div class="flex items-center justify-between">
             <h5 class="m-0">Manage Product Variants</h5>
             <div class="flex items-center gap-2">
+                <app-excel-export-button
+                    fileName="product-variants"
+                    sheetName="Product Variants"
+                    [columns]="excelColumns"
+                    [table]="dt"
+                    [rows]="productVariantList"
+                />
                 <p-button
                     icon="pi pi-refresh"
                     [rounded]="true"

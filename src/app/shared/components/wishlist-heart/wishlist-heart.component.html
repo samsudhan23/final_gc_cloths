@@ -1,0 +1,28 @@
+<span class="wishlist-heart"
+      [class.trending]="isTrending"
+      [class.saved]="isWishlisted"
+      [attr.title]="tooltip"
+      [attr.aria-label]="tooltip">
+  @if (isTrending) {
+    <video class="fire-heart fire-heart-video"
+           autoplay
+           muted
+           loop
+           playsinline
+           preload="auto"
+           poster="assets/images/wishlist/fire-heart.png"
+           aria-hidden="true">
+      <source src="assets/images/wishlist/fire-heart.webm" type="video/webm">
+    </video>
+    <img class="fire-heart fire-heart-poster"
+         src="assets/images/wishlist/fire-heart.png"
+         alt=""
+         aria-hidden="true">
+  } @else {
+    <i [ngClass]="{
+      'bi bi-heart': !isWishlisted,
+      'bi bi-heart-fill text-danger': isWishlisted,
+      'animate-bounce': isWishlisted && bounceWhenSaved
+    }"></i>
+  }
+</span>

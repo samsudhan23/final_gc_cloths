@@ -1,3 +1,5 @@
+import { ExcelExportButtonComponent } from '../../shared/excel-export/excel-export-button.component';
+import { ExcelColumn } from '../../shared/excel-export/excel-export.types';
 import { Component, ViewChild } from '@angular/core';
 import { IconFieldModule } from 'primeng/iconfield';
 import { SelectModule } from 'primeng/select';
@@ -50,7 +52,8 @@ import { CartService } from '../../service/cartService/cart.service';
     ConfirmDialogModule,
     DatePickerModule,
     CheckboxModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    ExcelExportButtonComponent
   ],
   providers: [CustomerService, ConfirmationService, MessageService, UserService, AdminProductService],
   templateUrl: './cart.component.html',
@@ -58,6 +61,13 @@ import { CartService } from '../../service/cartService/cart.service';
 })
 export class CartComponent {
   @ViewChild('dt') dt!: Table;
+  excelColumns: ExcelColumn[] = [
+    { header: 'User Name', value: (item) => item?.userId?.name },
+    { header: 'Product Name', value: (item) => item?.productId?.productName },
+    { header: 'Quantity', field: 'quantity', type: 'number' },
+    { header: 'Size', field: 'selectedSize' },
+    { header: 'Created Date', field: 'addedAt', type: 'datetime' }
+  ];
   openDialog: boolean = false;
   selectedUser!: any | null;
   CartList: any[] = [];

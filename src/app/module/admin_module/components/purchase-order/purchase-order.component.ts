@@ -1,3 +1,5 @@
+import { ExcelExportButtonComponent } from '../../shared/excel-export/excel-export-button.component';
+import { ExcelColumn } from '../../shared/excel-export/excel-export.types';
 import { Component, ViewChild } from '@angular/core';
 import { IconFieldModule } from 'primeng/iconfield';
 import { SelectModule } from 'primeng/select';
@@ -59,7 +61,8 @@ interface ExportColumn {
       ConfirmDialogModule,
       DatePickerModule,
       CheckboxModule,
-      ReactiveFormsModule
+      ReactiveFormsModule,
+    ExcelExportButtonComponent
     ],
     providers: [CustomerService, ConfirmationService, MessageService],
   templateUrl: './purchase-order.component.html',
@@ -67,6 +70,13 @@ interface ExportColumn {
 })
 export class PurchaseOrderComponent {
 @ViewChild('dt') dt!: Table;
+  excelColumns: ExcelColumn[] = [
+    { header: 'Supplier Name', value: (order) => order?.supplierId?.supplierName },
+    { header: 'Purchase Item', field: 'purchaseItem' },
+    { header: 'Order Date', field: 'orderDate' },
+    { header: 'Expected Date', field: 'expextedDate' },
+    { header: 'Status', field: 'status' }
+  ];
   userDialog: boolean = false;
   selectedUser!: any | null;
   supplierList: any[] = [];

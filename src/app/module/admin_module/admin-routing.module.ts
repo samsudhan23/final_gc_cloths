@@ -65,6 +65,10 @@ export const routes: Routes = [
             {
                 path: 'purchase-order',
                 loadComponent: () => import('./components/purchase-order/purchase-order.component').then(m => m.PurchaseOrderComponent)
+            },
+            {
+                path: 'chat-support',
+                loadComponent: () => import('./components/chat-support/chat-support.component').then(m => m.ChatSupportComponent)
             }
         ]
     },

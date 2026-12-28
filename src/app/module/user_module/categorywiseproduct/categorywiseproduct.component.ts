@@ -18,10 +18,11 @@ import { WishlistService } from '../../admin_module/service/wishlistService/wish
 import { CategoryService } from '../../admin_module/service/category/category.service';
 import { ProductCardSkeletonComponent } from '../../../shared/components/skeletons/product-card-skeleton/product-card-skeleton.component';
 import { FilterSkeletonComponent } from '../../../shared/components/skeletons/filter-skeleton/filter-skeleton.component';
+import { WishlistHeartComponent } from '../../../shared/components/wishlist-heart/wishlist-heart.component';
 
 @Component({
   selector: 'app-categorywiseproduct',
-  imports: [CommonModule, BadgeModule, AvatarModule, InputTextModule, TabsModule, ButtonModule, RouterModule, QuickViewComponent, FormsModule, CheckboxModule, SliderModule, ProductCardSkeletonComponent, FilterSkeletonComponent],
+  imports: [CommonModule, BadgeModule, AvatarModule, InputTextModule, TabsModule, ButtonModule, RouterModule, QuickViewComponent, FormsModule, CheckboxModule, SliderModule, ProductCardSkeletonComponent, FilterSkeletonComponent, WishlistHeartComponent],
   templateUrl: './categorywiseproduct.component.html',
   styleUrl: './categorywiseproduct.component.scss'
 })

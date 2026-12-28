@@ -1,3 +1,6 @@
+import { ExcelExportButtonComponent } from '../../shared/excel-export/excel-export-button.component';
+import { ExcelColumn } from '../../shared/excel-export/excel-export.types';
+import { excelActiveStatus } from '../../shared/excel-export/excel-export.helpers';
 import { Component, ViewChild } from '@angular/core';
 import { IconFieldModule } from 'primeng/iconfield';
 import { SelectModule } from 'primeng/select';
@@ -59,7 +62,8 @@ interface ExportColumn {
     ConfirmDialogModule,
     DatePickerModule,
     CheckboxModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    ExcelExportButtonComponent
   ],
   providers: [CustomerService, ConfirmationService, MessageService],
   templateUrl: './category.component.html',
@@ -67,6 +71,12 @@ interface ExportColumn {
 })
 export class CategoryComponent {
   @ViewChild('dt') dt!: Table;
+  excelColumns: ExcelColumn[] = [
+    { header: 'Name', field: 'categoryName' },
+    { header: 'Description', field: 'categoryDescription' },
+    { header: 'Created Date', field: 'createdAt', type: 'datetime' },
+    { header: 'Status', value: (category) => excelActiveStatus(category?.isBlocked) }
+  ];
   userDialog: boolean = false;
   selectedUser!: any | null;
   categoryList: any[] = [];

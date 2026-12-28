@@ -1,0 +1,45 @@
+.wishlist-heart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.wishlist-heart .bi-heart {
+  color: #555;
+}
+
+.wishlist-heart .bi-heart-fill {
+  color: #ff4d4d;
+}
+
+.fire-heart {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  background: transparent;
+}
+
+.fire-heart-poster {
+  display: none;
+}
+
+.wishlist-heart.saved .fire-heart {
+  filter: drop-shadow(0 0 4px rgba(255, 92, 40, 0.55));
+}
+
+.wishlist-heart.trending:not(.saved) .fire-heart {
+  opacity: 0.94;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fire-heart-video {
+    display: none;
+  }
+
+  .fire-heart-poster {
+    display: block;
+  }
+}

@@ -19,6 +19,13 @@
         <div class="flex items-center justify-between">
             <h5 class="m-0">Manage Purchase Order</h5>
             <div class="flex items-center gap-2">
+                <app-excel-export-button
+                    fileName="purchase-orders"
+                    sheetName="Purchase Orders"
+                    [columns]="excelColumns"
+                    [table]="dt"
+                    [rows]="purchaseOrderList"
+                />
                 <p-button
                     icon="pi pi-refresh"
                     [rounded]="true"

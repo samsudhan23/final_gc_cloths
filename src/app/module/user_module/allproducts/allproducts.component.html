@@ -212,10 +212,7 @@
                                         <!-- Wishlist & Cart Icons -->
                                         <div class="product-icons">
                                             <button class="icon-btn" (click)="toggleWishlist(product, $event)">
-                                                <i [ngClass]="{
-                  'bi bi-heart': !product.isWishlisted,
-                  'bi bi-heart-fill text-danger animate-bounce': product.isWishlisted
-                }"></i>
+                                                <app-wishlist-heart [product]="product"></app-wishlist-heart>
                                             </button>
                                             <button class="icon-btn" (click)="addToCart(product)">
                                                 <i class="bi bi-cart"></i>

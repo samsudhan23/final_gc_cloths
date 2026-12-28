@@ -1,3 +1,6 @@
+import { ExcelExportButtonComponent } from '../../shared/excel-export/excel-export-button.component';
+import { ExcelColumn } from '../../shared/excel-export/excel-export.types';
+import { excelJoin, excelSizeStock } from '../../shared/excel-export/excel-export.helpers';
 import { Component, ViewChild } from '@angular/core';
 import { IconFieldModule } from 'primeng/iconfield';
 import { SelectModule } from 'primeng/select';
@@ -66,7 +69,8 @@ import { Gender } from '../../../../shared/interface/gender';
     // FileUpload,
     InputGroupAddonModule,
     SplitPipe,
-    PopupComponent
+    PopupComponent,
+    ExcelExportButtonComponent
   ],
   providers: [CustomerService, ConfirmationService, CategoryService, MessageService, AdminProductService],
   templateUrl: './product-management.component.html',
@@ -74,6 +78,16 @@ import { Gender } from '../../../../shared/interface/gender';
 })
 export class ProductManagementComponent {
   @ViewChild('dt') dt!: Table;
+  excelColumns: ExcelColumn[] = [
+    { header: 'Category', value: (product) => product?.category?.categoryName },
+    { header: 'Product Name', field: 'productName' },
+    { header: 'Product Description', field: 'productDescription' },
+    { header: 'Gender', value: (product) => product?.gender?.genderName },
+    { header: 'Price', field: 'price', type: 'number' },
+    { header: 'Sizes', value: (product) => excelSizeStock(product?.sizeStock) },
+    { header: 'Stock', field: 'totalStock', type: 'number' },
+    { header: 'Tags', value: (product) => excelJoin(product?.tags) }
+  ];
   formDialog: boolean = false;
   selectedUser!: any | null;
   mode: 'add' | 'edit' | 'view' = 'add';
