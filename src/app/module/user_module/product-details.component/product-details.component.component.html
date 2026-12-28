@@ -157,7 +157,7 @@
                 <button class="action-btn btn-wishlist" 
                         (click)="toggleWishlist(filteredProducts,$event)"
                         [class.active]="filteredProducts.isWishlisted">
-                    <i [ngClass]="filteredProducts.isWishlisted ? 'bi bi-heart-fill' : 'bi bi-heart'"></i>
+                    <app-wishlist-heart [product]="filteredProducts" [bounceWhenSaved]="false"></app-wishlist-heart>
                     <span>Wishlist</span>
                     <div class="btn-ripple"></div>
                 </button>

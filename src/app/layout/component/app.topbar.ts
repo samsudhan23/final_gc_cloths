@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MenuItem } from 'primeng/api';
 import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -8,6 +8,8 @@ import { LayoutService } from '../service/layout.service';
 import { ButtonModule } from 'primeng/button';
 import { OverlayPanel, OverlayPanelModule } from 'primeng/overlaypanel';
 import { AuthenticationService } from '../../pages/service/authentication.service';
+import { ChatService } from '../../shared/service/chat.service';
+import { Subscription } from 'rxjs';
 @Component({
     selector: 'app-topbar',
     standalone: true,
@@ -66,14 +68,11 @@ import { AuthenticationService } from '../../pages/service/authentication.servic
 
             <div class="layout-topbar-menu hidden lg:block">
                 <div class="layout-topbar-menu-content">
-                    <!-- <button type="button" class="layout-topbar-action">
-                        <i class="pi pi-calendar"></i>
-                        <span>Calendar</span>
+                    <button type="button" class="layout-topbar-action" (click)="openChatSupport()" title="Chat Support">
+                        <i class="pi pi-comments"></i>
+                        <span>Chat</span>
+                        <span *ngIf="chatUnread > 0" class="chat-unread-badge">{{ chatUnread > 9 ? '9+' : chatUnread }}</span>
                     </button>
-                    <button type="button" class="layout-topbar-action">
-                        <i class="pi pi-inbox"></i>
-                        <span>Messages</span>
-                    </button> -->
                     <button type="button" class="layout-topbar-action" (click)="profilePanel.toggle($event)">
                         <i class="pi pi-user"></i>
                         <span>Profile</span>
@@ -167,11 +166,53 @@ import { AuthenticationService } from '../../pages/service/authentication.servic
   color: #6b7280;
 }
 
+.chat-unread-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #c2410c;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 4px;
+}
+
+.layout-topbar-action {
+  position: relative;
+}
+
 `]
 })
-export class AppTopbar {
+export class AppTopbar implements OnInit, OnDestroy {
     items!: MenuItem[];
-    constructor(public layoutService: LayoutService, private router: Router, private auth: AuthenticationService) { }
+    chatUnread = 0;
+    private chatSub?: Subscription;
+
+    constructor(
+        public layoutService: LayoutService,
+        private router: Router,
+        private auth: AuthenticationService,
+        private chat: ChatService
+    ) { }
+
+    ngOnInit(): void {
+        this.chat.initSocket();
+        this.chat.refreshUnread();
+        this.chatSub = this.chat.unread$.subscribe((n) => (this.chatUnread = n || 0));
+        this.chat.inboxUpdate$.subscribe(() => this.chat.refreshUnread());
+        this.chat.notify$.subscribe((n) => {
+            if (n?.type === 'customer_message') this.chat.refreshUnread();
+        });
+    }
+
+    ngOnDestroy(): void {
+        this.chatSub?.unsubscribe();
+    }
 
     toggleDarkMode() {
         this.layoutService.layoutConfig.update((state) => ({ ...state, darkTheme: !state.darkTheme }));
@@ -186,6 +227,11 @@ export class AppTopbar {
         this.router.navigate(['admin/settings']);
         this.overlayPanel.hide();
     }
+
+    openChatSupport() {
+        this.router.navigate(['/admin/chat-support']);
+    }
+
     onLogout() {
         localStorage.removeItem('role');
         localStorage.removeItem('user');

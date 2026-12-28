@@ -1,3 +1,5 @@
+import { ExcelExportButtonComponent } from '../../shared/excel-export/excel-export-button.component';
+import { ExcelColumn } from '../../shared/excel-export/excel-export.types';
 import { Component, ViewChild } from '@angular/core';
 import { IconFieldModule } from 'primeng/iconfield';
 import { SelectModule } from 'primeng/select';
@@ -59,7 +61,8 @@ interface ExportColumn {
     ConfirmDialogModule,
     DatePickerModule,
     CheckboxModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    ExcelExportButtonComponent
   ],
   providers: [CustomerService, ConfirmationService, MessageService],
   templateUrl: './delivery-address-management.component.html',
@@ -67,6 +70,21 @@ interface ExportColumn {
 })
 export class DeliveryAddressManagementComponent {
   @ViewChild('dt') dt!: Table;
+  excelColumns: ExcelColumn[] = [
+    { header: 'Full Name', field: 'fullName' },
+    {
+      header: 'Address',
+      value: (address) => [address?.addressLine, address?.landmark].filter(Boolean).join(', ')
+    },
+    { header: 'City', field: 'city' },
+    { header: 'State', field: 'state' },
+    { header: 'Postal Code', field: 'postalCode' },
+    {
+      header: 'Phone',
+      value: (address) => [address?.phone, address?.alternatePhoneNumber].filter(Boolean).join(', ')
+    },
+    { header: 'Default', value: (address) => (address?.isDefault ? 'Default' : 'No') }
+  ];
   addressDialog: boolean = false;
   selectedAddress!: any | null;
   addressList: any[] = [];

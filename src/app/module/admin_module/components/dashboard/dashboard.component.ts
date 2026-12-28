@@ -22,6 +22,8 @@ import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { catchError, finalize, of, Subject, switchMap } from 'rxjs';
 import { AdminDashboardService } from '../../service/dashboard/admin-dashboard.service';
+import { ExcelExportButtonComponent } from '../../shared/excel-export/excel-export-button.component';
+import { ExcelColumn } from '../../shared/excel-export/excel-export.types';
 import { buildDashboardCharts } from './dashboard-echarts';
 
 @Component({
@@ -34,7 +36,8 @@ import { buildDashboardCharts } from './dashboard-echarts';
     SelectModule,
     SkeletonModule,
     TableModule,
-    TagModule
+    TagModule,
+    ExcelExportButtonComponent
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
@@ -49,6 +52,22 @@ export class DashboardComponent implements OnInit, OnDestroy {
     { label: 'Last 6 Months', value: 'last6months' },
     { label: 'This Year', value: 'thisYear' },
     { label: 'Custom Range', value: 'custom' }
+  ];
+  recentOrderColumns: ExcelColumn[] = [
+    { header: 'Order', value: (order) => String(order?.orderId ?? '').slice(-6) },
+    { header: 'Customer', field: 'customerName' },
+    { header: 'Date', field: 'orderDate', type: 'date' },
+    { header: 'Amount', field: 'totalAmount', type: 'number' },
+    { header: 'Method', field: 'paymentMethod' },
+    { header: 'Payment', field: 'paymentStatus' },
+    { header: 'Status', field: 'orderStatus' }
+  ];
+  topCustomerColumns: ExcelColumn[] = [
+    { header: 'Customer', field: 'name' },
+    { header: 'Email', field: 'email' },
+    { header: 'Orders', field: 'orders', type: 'number' },
+    { header: 'Purchase amount', field: 'spend', type: 'number' },
+    { header: 'Last order', field: 'lastOrder', type: 'date' }
   ];
   range = 'last30';
   fromDate: Date | null = null;

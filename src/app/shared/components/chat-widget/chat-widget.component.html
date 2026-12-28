@@ -1,0 +1,128 @@
+<div class="cw" [class.cw--open]="isOpen">
+  <button
+    type="button"
+    class="cw__fab"
+    (click)="toggleWidget()"
+    aria-label="Chat with Us"
+    title="Chat with Us"
+  >
+    <svg *ngIf="!isOpen" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+    </svg>
+    <svg *ngIf="isOpen" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>
+    <span class="cw__fab-label">Chat with Us</span>
+    <span class="cw__badge" *ngIf="unreadBadge > 0 && !isOpen">{{ unreadBadge > 9 ? '9+' : unreadBadge }}</span>
+  </button>
+
+  <div class="cw__panel" *ngIf="isOpen" [class.cw__panel--min]="isMinimized" role="dialog" aria-label="Customer support chat">
+    <header class="cw__header">
+      <div class="cw__header-main">
+        <div class="cw__avatar" aria-hidden="true">GC</div>
+        <div>
+          <h3>GC Cloths Support</h3>
+          <p>
+            <span class="cw__dot" [class.cw__dot--on]="supportOnline || !agentMode"></span>
+            {{ agentMode ? (supportOnline ? 'Agent connected' : 'Waiting for agent') : 'Virtual assistant' }}
+          </p>
+        </div>
+      </div>
+      <div class="cw__header-actions">
+        <button type="button" (click)="minimizeWidget()" *ngIf="!isMinimized" title="Minimize" aria-label="Minimize">─</button>
+        <button type="button" (click)="restoreWidget()" *ngIf="isMinimized" title="Restore" aria-label="Restore">▢</button>
+        <button type="button" (click)="closeWidget()" title="Close" aria-label="Close">✕</button>
+      </div>
+    </header>
+
+    <div class="cw__body" *ngIf="!isMinimized">
+      <div class="cw__guest" *ngIf="showGuestForm && agentMode && !conversation">
+        <p>Optional — add your name so our agent can assist you better.</p>
+        <input type="text" [(ngModel)]="guestName" name="guestName" placeholder="Your name" maxlength="80" />
+        <input type="email" [(ngModel)]="guestEmail" name="guestEmail" placeholder="Email (optional)" maxlength="120" />
+        <button type="button" class="cw__primary" (click)="saveGuestAndContinue()">Continue</button>
+      </div>
+
+      <div class="cw__order" *ngIf="agentMode">
+        <button type="button" class="cw__link" (click)="showOrderField = !showOrderField">
+          {{ showOrderField ? 'Hide order ID' : 'Add Order ID (optional)' }}
+        </button>
+        <input
+          *ngIf="showOrderField"
+          type="text"
+          [(ngModel)]="orderRef"
+          name="orderRef"
+          placeholder="Paste your order ID"
+          maxlength="100"
+        />
+      </div>
+
+      <div class="cw__messages" #messagesContainer>
+        <div class="cw__loading" *ngIf="loading">Loading…</div>
+
+        <div
+          class="cw__msg"
+          *ngFor="let msg of uiMessages"
+          [class.cw__msg--mine]="bubbleIsMine(msg)"
+          [class.cw__msg--theirs]="!bubbleIsMine(msg)"
+        >
+          <div class="cw__bubble">
+            <img *ngIf="msg.server?.imageUrl" [src]="msg.server?.imageUrl" alt="Attachment" class="cw__image" />
+            <p *ngIf="msg.text" class="cw__text">{{ msg.text }}</p>
+            <span class="cw__meta">
+              {{ msg.time }}
+              <ng-container *ngIf="msg.server && bubbleIsMine(msg)">
+                · {{ isRead(msg.server) ? 'Read' : 'Sent' }}
+              </ng-container>
+            </span>
+          </div>
+        </div>
+
+        <div class="cw__typing" *ngIf="botTyping || isTyping" aria-live="polite">
+          <span></span><span></span><span></span>
+        </div>
+
+        <!-- Airtel-style quick replies -->
+        <div class="cw__quick" *ngIf="quickReplies.length && !botTyping" role="group" aria-label="Quick replies">
+          <button
+            type="button"
+            class="cw__chip"
+            *ngFor="let opt of quickReplies"
+            (click)="onQuickReply(opt)"
+            [disabled]="sending"
+          >
+            {{ opt.label }}
+          </button>
+        </div>
+      </div>
+
+      <form class="cw__composer" (ngSubmit)="sendMessage()">
+        <div class="cw__emoji-pop" *ngIf="showEmoji">
+          <button type="button" *ngFor="let e of emojis" (click)="insertEmoji(e)">{{ e }}</button>
+        </div>
+        <p class="cw__hint" *ngIf="!composerEnabled">
+          Tap an option above — or type to reach a support agent.
+        </p>
+        <div class="cw__composer-row">
+          <button type="button" class="cw__icon-btn" (click)="showEmoji = !showEmoji" title="Emoji" aria-label="Emoji" [disabled]="!composerEnabled">☺</button>
+          <button type="button" class="cw__icon-btn" (click)="fileInput.click()" title="Attach image" aria-label="Attach image" [disabled]="!composerEnabled">📎</button>
+          <input #fileInput type="file" accept="image/*" hidden (change)="onFileSelected($event)" />
+          <input
+            class="cw__input"
+            type="text"
+            [(ngModel)]="inputMessage"
+            name="chatInput"
+            [placeholder]="composerEnabled ? 'Type your message…' : 'Or type to talk to an agent…'"
+            (input)="onInputChange()"
+            autocomplete="off"
+            maxlength="4000"
+          />
+          <button class="cw__send" type="submit" [disabled]="!inputMessage.trim() || sending" aria-label="Send">
+            Send
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

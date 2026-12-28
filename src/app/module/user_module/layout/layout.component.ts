@@ -22,10 +22,11 @@ import { Subscription, debounceTime, distinctUntilChanged, Subject } from 'rxjs'
 import { CartService } from '../../admin_module/service/cartService/cart.service';
 import { apiResponse } from '../../../shared/interface/response';
 import { WishlistService } from '../../admin_module/service/wishlistService/wishlist.service';
+import { ChatWidgetComponent } from '../../../shared/components/chat-widget/chat-widget.component';
 
 @Component({
   selector: 'app-layout',
-  imports: [CommonModule, PopoverModule, BadgeModule, Tooltip, OverlayBadgeModule, AvatarModule, RouterModule, UserFooterComponent, SidebarModule, ButtonModule, RippleModule, StyleClassModule, FormsModule],
+  imports: [CommonModule, PopoverModule, BadgeModule, Tooltip, OverlayBadgeModule, AvatarModule, RouterModule, UserFooterComponent, SidebarModule, ButtonModule, RippleModule, StyleClassModule, FormsModule, ChatWidgetComponent],
   templateUrl: './layout.component.html',
   styleUrl: './layout.component.scss',
   animations: [

@@ -19,6 +19,13 @@
         <div class="flex items-center justify-between">
             <h5 class="m-0">Manage Categories</h5>
             <div class="flex items-center gap-2">
+                <app-excel-export-button
+                    fileName="categories"
+                    sheetName="Categories"
+                    [columns]="excelColumns"
+                    [table]="dt"
+                    [rows]="categoryList"
+                />
                 <p-button
                     icon="pi pi-refresh"
                     [rounded]="true"

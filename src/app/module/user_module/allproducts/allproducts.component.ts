@@ -15,11 +15,12 @@ import * as AOS from 'aos';
 import { EncryptionService } from '../../../shared/service/encryption.service';
 import { QuickViewComponent } from '../../../shared/components/quick-view/quick-view.component';
 import { WishlistService } from '../../admin_module/service/wishlistService/wishlist.service';
+import { WishlistHeartComponent } from '../../../shared/components/wishlist-heart/wishlist-heart.component';
 import { CategoryService } from '../../admin_module/service/category/category.service';
 
 @Component({
   selector: 'app-allproducts',
-  imports: [CommonModule, BadgeModule, AvatarModule, InputTextModule, TabsModule, ButtonModule, RouterModule, QuickViewComponent, FormsModule, CheckboxModule, SliderModule],
+  imports: [CommonModule, BadgeModule, AvatarModule, InputTextModule, TabsModule, ButtonModule, RouterModule, QuickViewComponent, FormsModule, CheckboxModule, SliderModule, WishlistHeartComponent],
   templateUrl: './allproducts.component.html',
   styleUrl: './allproducts.component.scss'
 })

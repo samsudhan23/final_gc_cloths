@@ -63,6 +63,9 @@ function showAlert() {
     console.error('particlesJS not loaded!');
     return;
   }
+  if (!document.getElementById('particles-js')) {
+    return;
+  }
 particlesJS("particles-js", {
   particles: {
     number: { value: 180, density: { enable: true, value_area: 800 } },

@@ -358,10 +358,43 @@ export class UserCartComponent {
     // Error handling is done in payment component
   }
   onQuantityChange(event?: any, cartData?: any) {
-
-    this.updateCart(event?.value?.value, cartData);
+    const nextQty = Number(event?.value?.value ?? cartData?.quantity) || 1;
+    if (cartData) {
+      cartData.quantity = nextQty;
+    }
+    this.updateCart(nextQty, cartData);
     // Recalculate total after quantity change
     this.calculateTotal();
+  }
+
+  /** Unit selling price (discount when present). */
+  getUnitSellingPrice(item: any): number {
+    const discount = item?.productId?.discountPrice;
+    if (discount !== null && discount !== undefined && discount !== '') {
+      return Number(discount) || 0;
+    }
+    return Number(item?.productId?.price) || 0;
+  }
+
+  getItemQuantity(index: number, item: any): number {
+    const formQty = this.cartFormArray?.at(index)?.get('quantity')?.value;
+    if (formQty && typeof formQty === 'object' && formQty.value != null) {
+      return Number(formQty.value) || 1;
+    }
+    if (typeof formQty === 'number') {
+      return formQty || 1;
+    }
+    return Number(item?.quantity) || 1;
+  }
+
+  /** Line total = unit selling price × quantity. */
+  getLineSellingPrice(index: number, item: any): number {
+    return this.getUnitSellingPrice(item) * this.getItemQuantity(index, item);
+  }
+
+  /** Line original price (for strikethrough) × quantity. */
+  getLineOriginalPrice(index: number, item: any): number {
+    return (Number(item?.productId?.price) || 0) * this.getItemQuantity(index, item);
   }
   updateCart(quantity: any, cartData: any) {
     let data = {

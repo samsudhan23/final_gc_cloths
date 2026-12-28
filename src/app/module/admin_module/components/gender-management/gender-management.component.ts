@@ -1,3 +1,5 @@
+import { ExcelExportButtonComponent } from '../../shared/excel-export/excel-export-button.component';
+import { ExcelColumn } from '../../shared/excel-export/excel-export.types';
 import { Component, ViewChild } from '@angular/core';
 import { IconFieldModule } from 'primeng/iconfield';
 import { SelectModule } from 'primeng/select';
@@ -59,7 +61,8 @@ interface ExportColumn {
     ConfirmDialogModule,
     DatePickerModule,
     CheckboxModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    ExcelExportButtonComponent
   ],
   providers: [CustomerService, ConfirmationService, MessageService],
   templateUrl: './gender-management.component.html',
@@ -67,6 +70,11 @@ interface ExportColumn {
 })
 export class GenderManagementComponent {
   @ViewChild('dt') dt!: Table;
+  excelColumns: ExcelColumn[] = [
+    { header: 'Name', field: 'genderName' },
+    { header: 'Slug', field: 'slug' },
+    { header: 'Created Date', field: 'createdAt', type: 'datetime' }
+  ];
   userDialog: boolean = false;
   selectedUser!: any | null;
   genderList: any[] = [];

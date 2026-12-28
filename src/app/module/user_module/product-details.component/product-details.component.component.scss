@@ -750,6 +750,16 @@ button:hover {
    background: #ef4444;
    color: white;
 }
+
+.btn-wishlist app-wishlist-heart {
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-wishlist .fire-heart {
+  width: 26px;
+  height: 26px;
+}
 /* Share Section */
 .share-section {
   margin-bottom: 1.25rem;

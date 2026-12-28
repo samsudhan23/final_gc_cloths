@@ -15,6 +15,13 @@
         <div class="flex items-center justify-between">
             <h5 class="m-0">Manage Wishlist</h5>
             <div class="flex items-center gap-2">
+                <app-excel-export-button
+                    fileName="wishlist"
+                    sheetName="Wishlist"
+                    [columns]="excelColumns"
+                    [table]="dt"
+                    [rows]="wishList"
+                />
                 <p-button
                     icon="pi pi-refresh"
                     [rounded]="true"

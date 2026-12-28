@@ -9,6 +9,8 @@ export interface WishlistUpdateCallback {
   onError?: (error: any) => void;
 }
 
+export const TRENDING_WISHLIST_THRESHOLD = 2;
+
 @Injectable({
   providedIn: 'root'
 })
@@ -17,6 +19,13 @@ export class WishlistService {
   public WishlistLength = new BehaviorSubject<number>(0);
   updateWishlistLength$: Observable<number> = this.WishlistLength.asObservable();
   private wishListData: any[] = [];
+  private popularityCounts = new Map<string, number>();
+  private popularityThreshold = TRENDING_WISHLIST_THRESHOLD;
+  private popularityLoaded = false;
+  private popularityInFlight = false;
+  private popularityWaiters: Array<() => void> = [];
+  public popularityUpdated = new BehaviorSubject<number>(0);
+  popularityUpdated$: Observable<number> = this.popularityUpdated.asObservable();
 
   constructor(private http: HttpClient) { }
 
@@ -46,6 +55,102 @@ export class WishlistService {
 
   getLengthOfWishlist(length: number) {
     this.WishlistLength.next(length)
+  }
+
+  getWishlistCounts(): Observable<any> {
+    return this.http.get(enviornment.url + 'wishList/counts');
+  }
+
+  hasPopularityLoaded(): boolean {
+    return this.popularityLoaded;
+  }
+
+  getWishlistThreshold(): number {
+    return this.popularityThreshold;
+  }
+
+  getProductWishlistCount(productId: any): number {
+    const id = this.resolveProductId(productId);
+    if (!id) {
+      return 0;
+    }
+    return this.popularityCounts.get(id) || 0;
+  }
+
+  isProductTrending(product: any): boolean {
+    const id = this.resolveProductId(product);
+    return this.getProductWishlistCount(id) >= this.popularityThreshold;
+  }
+
+  applyPopularityToProducts(products: any[] | any): void {
+    const apply = (product: any) => {
+      if (!product) {
+        return;
+      }
+      const id = this.resolveProductId(product);
+      if (!id) {
+        return;
+      }
+      product.wishlistCount = this.getProductWishlistCount(id);
+      product.isTrending = product.wishlistCount >= this.popularityThreshold;
+    };
+
+    if (Array.isArray(products)) {
+      products.forEach(apply);
+    } else {
+      apply(products);
+    }
+  }
+
+  refreshWishlistPopularity(callback?: () => void): void {
+    if (callback) {
+      this.popularityWaiters.push(callback);
+    }
+
+    if (this.popularityInFlight) {
+      return;
+    }
+
+    this.popularityInFlight = true;
+    this.getWishlistCounts().subscribe({
+      next: (res: any) => {
+        this.popularityCounts.clear();
+        if (res?.code === 200 && res?.success === true) {
+          if (typeof res.threshold === 'number' && res.threshold > 0) {
+            this.popularityThreshold = res.threshold;
+          }
+          (res.result || []).forEach((row: any) => {
+            const id = this.resolveProductId(row?.productId);
+            if (id) {
+              this.popularityCounts.set(id, Number(row.count) || 0);
+            }
+          });
+        }
+        this.popularityLoaded = true;
+        this.finishPopularityRefresh();
+      },
+      error: () => {
+        this.popularityLoaded = true;
+        this.finishPopularityRefresh();
+      }
+    });
+  }
+
+  private finishPopularityRefresh(): void {
+    this.popularityInFlight = false;
+    this.popularityUpdated.next(Date.now());
+    const waiters = this.popularityWaiters.splice(0);
+    waiters.forEach((waiter) => waiter());
+  }
+
+  private resolveProductId(productOrId: any): string {
+    if (!productOrId) {
+      return '';
+    }
+    if (typeof productOrId === 'string' || typeof productOrId === 'number') {
+      return String(productOrId);
+    }
+    return String(productOrId._id || productOrId.productId?._id || productOrId.productId || '');
   }
 
   // ========== Common Business Logic Methods ==========
@@ -83,6 +188,10 @@ export class WishlistService {
     callback?: WishlistUpdateCallback
   ): void {
     const storedUser = localStorage.getItem('role');
+
+    this.refreshWishlistPopularity(() => {
+      this.applyPopularityToProducts(products);
+    });
     
     if (!storedUser) {
       // Guest user: Check localStorage
@@ -115,6 +224,7 @@ export class WishlistService {
           );
 
           this.updateProductsWishlistStatus(products, wishlistedProductIds);
+          this.applyPopularityToProducts(products);
           
           if (callback?.onSuccess) {
             callback.onSuccess(this.wishListData);
@@ -152,6 +262,7 @@ export class WishlistService {
     
     this.getLengthOfWishlist(guestWishlist.length);
     this.updateProductsWishlistStatus(products, guestWishlistIds);
+    this.applyPopularityToProducts(products);
     
     if (callback?.onSuccess) {
       callback.onSuccess(guestWishlist);
@@ -237,6 +348,7 @@ export class WishlistService {
                 this.getLengthOfWishlist(this.wishListData.length);
               }
             });
+            this.refreshWishlistPopularity(() => this.applyPopularityToProducts(product));
             if (callback) callback(true);
           } else {
             toastService.error(res.message || 'Failed to add to wishlist');
@@ -290,6 +402,7 @@ export class WishlistService {
                 this.getLengthOfWishlist(this.wishListData.length);
               }
             });
+            this.refreshWishlistPopularity(() => this.applyPopularityToProducts(product));
             if (callback) callback(true);
           } else {
             toastService.error(res.message || 'Failed to remove from wishlist');

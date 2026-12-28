@@ -8,6 +8,7 @@ import { apiResponse } from '../../../shared/interface/response';
 import { AdminProductService } from '../../admin_module/service/productService/admin-product.service';
 import { EncryptionService } from '../../../shared/service/encryption.service';
 import { WishlistService } from '../../admin_module/service/wishlistService/wishlist.service';
+import { WishlistHeartComponent } from '../../../shared/components/wishlist-heart/wishlist-heart.component';
 import {
   trigger,
   state,
@@ -18,7 +19,7 @@ import {
 
 @Component({
   selector: 'app-product-details.component',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, WishlistHeartComponent],
   templateUrl: './product-details.component.component.html',
   styleUrl: './product-details.component.component.scss',
   animations: [

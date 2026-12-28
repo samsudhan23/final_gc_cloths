@@ -1,0 +1,112 @@
+<div class="cs">
+  <div class="cs__head">
+    <div>
+      <h2>Customer support chat</h2>
+      <p>Live conversations from the storefront Chat with Us widget.</p>
+    </div>
+    <div class="cs__head-meta">
+      <span class="cs__online" [class.cs__online--on]="supportOnline">
+        {{ supportOnline ? 'You appear online to customers' : 'Connecting…' }}
+      </span>
+      <span class="cs__count">{{ total }} conversation{{ total === 1 ? '' : 's' }}</span>
+    </div>
+  </div>
+
+  <div class="cs__filters">
+    <input
+      pInputText
+      type="text"
+      [(ngModel)]="search"
+      placeholder="Search name, email, order ID, message…"
+      (keyup.enter)="loadConversations()"
+    />
+    <p-select
+      [options]="statusOptions"
+      [(ngModel)]="statusFilter"
+      optionLabel="label"
+      optionValue="value"
+      (ngModelChange)="loadConversations()"
+      appendTo="body"
+    />
+    <p-button label="Search" icon="pi pi-search" (onClick)="loadConversations()" />
+  </div>
+
+  <div class="cs__layout">
+    <aside class="cs__inbox">
+      <div class="cs__empty" *ngIf="!loading && conversations.length === 0">No conversations yet.</div>
+      <div class="cs__skel" *ngIf="loading">
+        <p-skeleton height="64px" styleClass="mb-2" *ngFor="let i of [1,2,3,4,5]" />
+      </div>
+      <button
+        type="button"
+        class="cs__row"
+        *ngFor="let conv of conversations"
+        [class.cs__row--active]="selected?._id === conv._id"
+        (click)="selectConversation(conv)"
+      >
+        <div class="cs__row-top">
+          <strong>{{ participantName(conv) }}</strong>
+          <p-tag [value]="conv.status" [severity]="statusSeverity(conv.status)" />
+        </div>
+        <div class="cs__row-contact">{{ participantContact(conv) }}</div>
+        <div class="cs__row-preview">{{ conv.lastMessageText || 'No messages yet' }}</div>
+        <div class="cs__row-foot">
+          <span>{{ formatTime(conv.lastMessageAt) }}</span>
+          <span class="cs__unread" *ngIf="(conv.unreadByAdmin || 0) > 0">{{ conv.unreadByAdmin }}</span>
+        </div>
+      </button>
+    </aside>
+
+    <section class="cs__thread" *ngIf="selected; else pickOne">
+      <header class="cs__thread-head">
+        <div>
+          <h3>{{ participantName(selected) }}</h3>
+          <p>{{ participantContact(selected) }}</p>
+          <small *ngIf="selected.orderRef">Order: {{ selected.orderRef }}</small>
+        </div>
+        <div class="cs__actions">
+          <p-button label="Open" size="small" [outlined]="true" (onClick)="setStatus('open')" />
+          <p-button label="Pending" size="small" [outlined]="true" (onClick)="setStatus('pending')" />
+          <p-button label="Resolved" size="small" severity="success" (onClick)="setStatus('resolved')" />
+          <p-button label="Closed" size="small" severity="secondary" [outlined]="true" (onClick)="setStatus('closed')" />
+        </div>
+      </header>
+
+      <div class="cs__messages" #thread>
+        <div class="cs__empty" *ngIf="loadingThread">Loading messages…</div>
+        <div
+          class="cs__msg"
+          *ngFor="let msg of messages"
+          [class.cs__msg--admin]="isAdminMessage(msg)"
+          [class.cs__msg--customer]="!isAdminMessage(msg)"
+        >
+          <div class="cs__bubble">
+            <img *ngIf="msg.imageUrl" [src]="msg.imageUrl" alt="Attachment" />
+            <p>{{ msg.message }}</p>
+            <span>{{ msg.senderName || msg.senderRole }} · {{ formatTime(msg.createdAt) }}</span>
+          </div>
+        </div>
+        <div class="cs__typing" *ngIf="isTyping">Customer is typing…</div>
+      </div>
+
+      <form class="cs__composer" (ngSubmit)="sendReply()">
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="reply"
+          name="adminReply"
+          placeholder="Reply to customer…"
+          (input)="onReplyInput()"
+          autocomplete="off"
+        />
+        <p-button type="submit" label="Send" icon="pi pi-send" [disabled]="!reply.trim() || sending" />
+      </form>
+    </section>
+
+    <ng-template #pickOne>
+      <section class="cs__thread cs__thread--empty">
+        <p>Select a conversation to reply.</p>
+      </section>
+    </ng-template>
+  </div>
+</div>

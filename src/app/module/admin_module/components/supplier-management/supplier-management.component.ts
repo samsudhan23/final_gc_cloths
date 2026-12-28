@@ -1,3 +1,6 @@
+import { ExcelExportButtonComponent } from '../../shared/excel-export/excel-export-button.component';
+import { ExcelColumn } from '../../shared/excel-export/excel-export.types';
+import { excelActiveStatus } from '../../shared/excel-export/excel-export.helpers';
 import { Component, ViewChild } from '@angular/core';
 import { IconFieldModule } from 'primeng/iconfield';
 import { SelectModule } from 'primeng/select';
@@ -63,7 +66,8 @@ interface ExportColumn {
       CheckboxModule,
       InputGroupModule,
       InputGroupAddonModule,
-      ReactiveFormsModule
+      ReactiveFormsModule,
+    ExcelExportButtonComponent
     ],
     providers: [CustomerService, ConfirmationService, MessageService],  
   templateUrl: './supplier-management.component.html',
@@ -72,6 +76,13 @@ interface ExportColumn {
 export class SupplierManagementComponent {
 
   @ViewChild('dt') dt!: Table;
+  excelColumns: ExcelColumn[] = [
+    { header: 'Name', field: 'supplierName' },
+    { header: 'Contact Person', field: 'contactPerson' },
+    { header: 'Address', field: 'address' },
+    { header: 'Price', field: 'price', type: 'number' },
+    { header: 'Status', value: (supplier) => excelActiveStatus(supplier?.isBlocked) }
+  ];
     userDialog: boolean = false;
     selectedUser!: any | null;
     supplierList: any[] = [];

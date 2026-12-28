@@ -2,6 +2,8 @@ import { Gender } from "./gender";
 
 export interface Products {
   isWishlisted: any;
+  wishlistCount?: number;
+  isTrending?: boolean;
   _id?: string;
 
   category: any;

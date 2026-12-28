@@ -59,7 +59,7 @@
                                             <div class="product-icons">
                                                 <button class="icon-btn" (click)="removeFromWishlist(product, $event)"
                                                     title="Remove from wishlist">
-                                                    <i class="bi bi-heart-fill text-danger"></i>
+                                                    <app-wishlist-heart [product]="product" [wishlisted]="true" [bounceWhenSaved]="false"></app-wishlist-heart>
                                                 </button>
                                                 <button class="icon-btn" (click)="addToCart(product, $event)"
                                                     title="Add to cart">
