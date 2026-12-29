@@ -9,6 +9,9 @@ import { AdminProductService } from '../../admin_module/service/productService/a
 import { EncryptionService } from '../../../shared/service/encryption.service';
 import { WishlistService } from '../../admin_module/service/wishlistService/wishlist.service';
 import { WishlistHeartComponent } from '../../../shared/components/wishlist-heart/wishlist-heart.component';
+import { MemberPriceComponent } from '../../../shared/components/member-price/member-price.component';
+import { MembershipService } from '../../../shared/service/membership.service';
+import { AppSettingsService } from '../../../shared/service/app-settings.service';
 import {
   trigger,
   state,
@@ -19,7 +22,7 @@ import {
 
 @Component({
   selector: 'app-product-details.component',
-  imports: [CommonModule, FormsModule, WishlistHeartComponent],
+  imports: [CommonModule, FormsModule, WishlistHeartComponent, MemberPriceComponent],
   templateUrl: './product-details.component.component.html',
   styleUrl: './product-details.component.component.scss',
   animations: [
@@ -113,7 +116,9 @@ export class ProductDetailsComponent implements OnInit, AfterViewInit, OnDestroy
     private cartService: CartService,
     private productService: AdminProductService,
     private encryptionService: EncryptionService,
-    private wishlistService: WishlistService
+    private wishlistService: WishlistService,
+    private membershipService: MembershipService,
+    public appSettings: AppSettingsService
   ) {
   }
 
@@ -239,6 +244,10 @@ export class ProductDetailsComponent implements OnInit, AfterViewInit, OnDestroy
   addToCart(product: any) {
     if (!this.selectedSize) {
       this.toast.warning('Please select a size first!');
+      return;
+    }
+    if (this.membershipService.isLocked(product)) {
+      this.toast.warning('This product is available only for active members');
       return;
     }
 
@@ -524,7 +533,7 @@ export class ProductDetailsComponent implements OnInit, AfterViewInit, OnDestroy
 
       // Mock estimated delivery (3–6 days)
       const today = new Date();
-      const estimated = new Date(today.setDate(today.getDate() + 6));
+      const estimated = new Date(today.setDate(today.getDate() + this.appSettings.current().estimatedDeliveryDays));
       const options: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short' };
       this.estimatedDelivery = estimated.toLocaleDateString('en-GB', options);
     } else {

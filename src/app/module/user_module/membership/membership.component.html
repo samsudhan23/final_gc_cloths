@@ -1,0 +1,72 @@
+<section class="membership-page">
+    <div class="membership-banner" *ngIf="membership?.expiryWarning">
+        Your {{ membership?.status === 'trial' ? 'free membership' : 'membership' }} expires in {{ membership?.remainingDays }} day{{ membership?.remainingDays === 1 ? '' : 's' }}. Upgrade now to continue enjoying exclusive benefits.
+        <a routerLink="/user/membership">Upgrade now</a>
+    </div>
+
+    <div class="membership-card" *ngIf="membership; else loadingState">
+        <div class="card-top">
+            <div>
+                <p class="eyebrow">GC Cloths Membership</p>
+                <h1>{{ membership.plan?.name || (membership.status === 'trial' ? 'Free Membership Trial' : 'Membership') }}</h1>
+                <p class="status" [attr.data-status]="membership.status">{{ statusLabel(membership.status) }}</p>
+            </div>
+            <div class="days">
+                <strong>{{ membership.remainingDays }}</strong>
+                <span>days left</span>
+            </div>
+        </div>
+        <div class="meta-grid">
+            <div><span>Membership ID</span><strong>{{ membership.membershipId }}</strong></div>
+            <div><span>Start date</span><strong>{{ membership.startDate | date:'dd MMM yyyy' }}</strong></div>
+            <div><span>Expiry date</span><strong>{{ membership.expiryDate | date:'dd MMM yyyy' }}</strong></div>
+            <div><span>Reward points</span><strong>{{ membership.rewardPoints }}</strong></div>
+        </div>
+        <div class="benefits">
+            <h2>Available benefits</h2>
+            <ul>
+                <li>{{ membership.benefits.discountPercentage }}% member discount</li>
+                <li>{{ membership.benefits.freeShipping ? 'Free shipping' : 'Standard shipping' }}</li>
+                <li>{{ membership.benefits.exclusiveOffers || 'Member offers on eligible products' }}</li>
+                <li>{{ membership.benefits.rewardPoints }} reward points with this plan</li>
+            </ul>
+        </div>
+        <div class="card-actions">
+            <button type="button" class="primary" (click)="scrollToPlans()">{{ membership.status === 'active' ? 'Renew membership' : 'Upgrade membership' }}</button>
+            <button type="button" class="ghost" *ngIf="membership.status === 'active' || membership.status === 'trial'" (click)="cancel()">Cancel membership</button>
+        </div>
+    </div>
+
+    <ng-template #loadingState>
+        <div class="membership-card">{{ loading ? 'Loading membership…' : 'Sign in to view membership.' }}</div>
+    </ng-template>
+
+    <div class="plans" id="membership-plans">
+        <h2>Membership plans</h2>
+        <div class="plan-grid">
+            <article class="plan" *ngFor="let plan of plans">
+                <h3>{{ plan.name }}</h3>
+                <p class="price">₹{{ plan.price }}</p>
+                <p>{{ plan.description }}</p>
+                <ul>
+                    <li>{{ plan.discountPercentage }}% off</li>
+                    <li>{{ plan.durationValue }} {{ plan.durationUnit }}</li>
+                    <li>{{ plan.freeShipping ? 'Free shipping' : 'Shipping charges apply' }}</li>
+                    <li>{{ plan.rewardPoints }} reward points</li>
+                </ul>
+                <button type="button" (click)="buy(plan)" [disabled]="payingPlanId === plan._id">
+                    {{ payingPlanId === plan._id ? 'Processing…' : 'Choose plan' }}
+                </button>
+            </article>
+        </div>
+    </div>
+
+    <div class="history" *ngIf="membership?.history?.length">
+        <h2>Membership history</h2>
+        <div class="history-row" *ngFor="let item of membership?.history">
+            <strong>{{ item.action }}</strong>
+            <span>{{ item.createdAt | date:'dd MMM yyyy, h:mm a' }}</span>
+            <span>{{ item.planName || item.note || item.status }}</span>
+        </div>
+    </div>
+</section>

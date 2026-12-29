@@ -17,8 +17,11 @@
             <div class="form-field avatar-upload">
                 <span class="form-label">Profile picture</span>
                 <div class="avatar-preview">
-                    <img [src]="avatarDisplayUrl || user.avatarUrl || 'https://via.placeholder.com/80?text=Avatar'"
-                        alt="avatar" />
+                    <img *ngIf="avatarDisplayUrl || user.avatarUrl; else personalAvatarFallback"
+                        [src]="avatarDisplayUrl || user.avatarUrl" alt="avatar" />
+                    <ng-template #personalAvatarFallback>
+                        <span class="avatar-fallback">{{ user.initials || 'U' }}</span>
+                    </ng-template>
                 </div>
                 <input type="file" accept="image/*" (change)="onProfileImageSelected($event)"
                     [disabled]="isPersonalReadOnly" />

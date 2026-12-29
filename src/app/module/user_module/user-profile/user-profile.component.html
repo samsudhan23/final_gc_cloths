@@ -21,6 +21,7 @@
                         <p class="hello">Welcome back</p>
                         <h2 class="name">{{ user.name }}</h2>
                         <p class="email">{{ user.email }}</p>
+                        <p class="email" *ngIf="membershipSummary">{{ membershipSummary.status === 'trial' ? 'Free trial' : membershipSummary.status }} · {{ membershipSummary.remainingDays }} days left</p>
                     </div>
                 </div>
 

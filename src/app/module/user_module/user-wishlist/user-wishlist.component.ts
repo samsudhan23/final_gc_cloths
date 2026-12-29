@@ -15,10 +15,13 @@ import { CartService } from '../../admin_module/service/cartService/cart.service
 import { apiResponse } from '../../../shared/interface/response';
 import { QuickViewComponent } from '../../../shared/components/quick-view/quick-view.component';
 import { WishlistHeartComponent } from '../../../shared/components/wishlist-heart/wishlist-heart.component';
+import { MemberPriceComponent } from '../../../shared/components/member-price/member-price.component';
+import { MembershipService } from '../../../shared/service/membership.service';
+import { AppSettingsService } from '../../../shared/service/app-settings.service';
 
 @Component({
   selector: 'app-user-wishlist',
-  imports: [CommonModule, BadgeModule, AvatarModule, InputTextModule, TabsModule, ButtonModule, RouterModule,QuickViewComponent, WishlistHeartComponent],
+  imports: [CommonModule, BadgeModule, AvatarModule, InputTextModule, TabsModule, ButtonModule, RouterModule,QuickViewComponent, WishlistHeartComponent, MemberPriceComponent],
   templateUrl: './user-wishlist.component.html',
   styleUrl: './user-wishlist.component.scss'
 })
@@ -36,7 +39,9 @@ export class UserWishlistComponent {
     private toast: ToastrService, private router: Router,
     private route: ActivatedRoute,
     private wishlistService: WishlistService,
-    private cartService: CartService
+    private cartService: CartService,
+    private membershipService: MembershipService,
+    public appSettings: AppSettingsService
   ) {
 
   }
@@ -208,6 +213,10 @@ export class UserWishlistComponent {
     
     if (!this.isUserLoggedIn()) {
       this.toast.warning('Please login to add items to cart');
+      return;
+    }
+    if (this.membershipService.isLocked(product)) {
+      this.toast.warning('This product is available only for active members');
       return;
     }
 

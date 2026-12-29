@@ -80,8 +80,7 @@
                                             <div class="product-content">
                                                 <div class="product-title-box">
                                                     <a class="product-link">{{ product.productName}}</a>
-                                                    <div class="product-price">₹&nbsp;{{ product.price
-                                                        }}.00&nbsp;INR</div>
+                                                    <div class="product-price"><app-member-price [product]="product"></app-member-price></div>
                                                 </div>
                                             </div>
                                         </div>

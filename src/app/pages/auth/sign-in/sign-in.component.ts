@@ -1,4 +1,5 @@
-import { Component, ElementRef, QueryList, ViewChildren, Input, Output, EventEmitter } from '@angular/core';
+import { Component, ElementRef, QueryList, ViewChildren, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { AppSettingsService } from '../../../shared/service/app-settings.service';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
@@ -52,7 +53,7 @@ import { ThemeService } from '../../../shared/service/theme.service';
   templateUrl: './sign-in.component.html',
   styleUrl: './sign-in.component.scss'
 })
-export class SignInComponent {
+export class SignInComponent implements OnInit {
   @Input() showInDialog: boolean = false; // Flag to prevent navigation when used in dialog
   @Output() loginSuccess = new EventEmitter<any>(); // Emit login success event
   
@@ -80,7 +81,8 @@ export class SignInComponent {
     private auth: AuthenticationService,
     private cartService: CartService,
     private wishlistService: WishlistService,
-    private theme: ThemeService
+    private theme: ThemeService,
+    private appSettings: AppSettingsService
   ) {
     this.signupForm = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3)]],
@@ -110,6 +112,21 @@ export class SignInComponent {
     this.startResendTimer();
 
     // localStorage.removeItem('users');
+  }
+
+  get allowRegistration(): boolean {
+    return this.appSettings.current().allowRegistration !== false;
+  }
+
+  get passwordMinLength(): number {
+    return Math.max(6, Number(this.appSettings.current().passwordMinLength) || 6);
+  }
+
+  ngOnInit(): void {
+    this.appSettings.loadPublic().subscribe(() => {
+      this.signupForm.get('password')?.setValidators([Validators.required, Validators.minLength(this.passwordMinLength)]);
+      this.signupForm.get('password')?.updateValueAndValidity({ emitEvent: false });
+    });
   }
 
   preventCopyPaste(event: ClipboardEvent): void {
@@ -148,6 +165,10 @@ export class SignInComponent {
   }
 
   onSubmit() {
+    if (!this.allowRegistration) {
+      this.toast.error('New registrations are currently disabled');
+      return;
+    }
     if (this.signupForm.valid) {
       this.loading = true;
       const formData = {

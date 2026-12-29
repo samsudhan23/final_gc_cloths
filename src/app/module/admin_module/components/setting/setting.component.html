@@ -1,1 +1,289 @@
-<p>setting works!</p>
+<section class="settings-page">
+    <header class="settings-hero">
+        <div>
+            <p class="eyebrow">Admin workspace</p>
+            <h1>Settings</h1>
+            <p>Configure application-wide behavior from one place. Values are stored in the database and used by the related modules.</p>
+        </div>
+        <div class="hero-actions">
+            <span class="status-pill" [class.dirty]="isDirty">{{ isDirty ? 'Unsaved changes' : 'All changes saved' }}</span>
+            <p-button icon="pi pi-refresh" [rounded]="true" [outlined]="true" severity="secondary" [loading]="loading" (onClick)="loadAllSettings()" />
+        </div>
+    </header>
+
+    <div class="settings-shell" [class.nav-open]="mobileNavOpen">
+        <aside class="settings-nav">
+            <button type="button" class="mobile-nav-toggle" (click)="mobileNavOpen = !mobileNavOpen">
+                <i [class]="currentCategory.icon"></i>
+                <span>{{ currentCategory.label }}</span>
+                <i class="pi" [class.pi-chevron-down]="!mobileNavOpen" [class.pi-chevron-up]="mobileNavOpen"></i>
+            </button>
+            <div class="nav-panel">
+                <label class="nav-search">
+                    <i class="pi pi-search"></i>
+                    <input type="search" [(ngModel)]="search" placeholder="Search settings" />
+                </label>
+                <div class="nav-groups" *ngIf="groupedCategories.length; else emptySearch">
+                    <div class="nav-group" *ngFor="let group of groupedCategories">
+                        <p>{{ group.group }}</p>
+                        <button
+                            type="button"
+                            class="nav-item"
+                            *ngFor="let item of group.items"
+                            [class.active]="item.id === activeCategory"
+                            (click)="selectCategory(item.id)"
+                        >
+                            <span class="nav-icon"><i [class]="item.icon"></i></span>
+                            <span>
+                                <strong>{{ item.label }}</strong>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+                <ng-template #emptySearch>
+                    <p class="empty-search">No matching categories.</p>
+                </ng-template>
+            </div>
+        </aside>
+
+        <div class="settings-main">
+            <div class="loading-card" *ngIf="loading">
+                <i class="pi pi-spin pi-spinner"></i>
+                <span>Loading saved settings…</span>
+            </div>
+
+            <div class="settings-panel" *ngIf="!loading" [attr.data-category]="activeCategory">
+                <div class="panel-head">
+                    <span class="panel-icon"><i [class]="currentCategory.icon"></i></span>
+                    <div>
+                        <h2>{{ currentCategory.label }}</h2>
+                        <p>{{ currentCategory.description }}</p>
+                    </div>
+                </div>
+
+                <form [formGroup]="storeForm" *ngIf="activeCategory !== 'membership'" class="panel-body">
+                    <div class="settings-card" *ngIf="activeCategory === 'general'">
+                        <h3>Brand & locale</h3>
+                        <p>These values appear in the admin header, support widget, and storefront chrome.</p>
+                        <div class="field-grid">
+                            <label>Store name<input pInputText formControlName="storeName" /></label>
+                            <label>Support title<input pInputText formControlName="supportTitle" /></label>
+                            <label class="wide">Store tagline<input pInputText formControlName="storeTagline" /></label>
+                            <label>Timezone<p-select formControlName="timezone" [options]="timezoneOptions" optionLabel="label" optionValue="value" appendTo="body" /></label>
+                            <label>Locale<p-select formControlName="locale" [options]="localeOptions" optionLabel="label" optionValue="value" appendTo="body" /></label>
+                        </div>
+                    </div>
+
+                    <div class="settings-card" *ngIf="activeCategory === 'store'">
+                        <h3>Currency</h3>
+                        <p>Used when creating membership payments and displayed as the store currency.</p>
+                        <div class="field-grid">
+                            <label>Currency code<input pInputText formControlName="currencyCode" /></label>
+                            <label>Currency symbol<input pInputText formControlName="currencySymbol" /></label>
+                        </div>
+                    </div>
+                    <div class="settings-card" *ngIf="activeCategory === 'store'">
+                        <h3>Contact & location</h3>
+                        <p>Customer-facing support details and the default store location.</p>
+                        <div class="field-grid">
+                            <label>Contact email<input pInputText formControlName="contactEmail" /></label>
+                            <label>Contact phone<input pInputText formControlName="contactPhone" /></label>
+                            <label class="wide">Support hours<input pInputText formControlName="supportHours" /></label>
+                            <label class="wide">Store address<textarea pTextarea formControlName="storeAddress" rows="3"></textarea></label>
+                            <label>City<input pInputText formControlName="storeCity" /></label>
+                            <label>Country<input pInputText formControlName="storeCountry" /></label>
+                        </div>
+                    </div>
+
+                    <div class="settings-card" *ngIf="activeCategory === 'products'">
+                        <h3>Inventory & popularity</h3>
+                        <p>Low-stock badges and the fire-heart trending threshold read these values live.</p>
+                        <div class="field-grid">
+                            <label>Low stock threshold<p-inputnumber formControlName="lowStockThreshold" [min]="0" /></label>
+                            <label>Trending wishlist threshold<p-inputnumber formControlName="trendingWishlistThreshold" [min]="1" /></label>
+                        </div>
+                    </div>
+
+                    <div class="settings-card" *ngIf="activeCategory === 'orders'">
+                        <h3>Checkout rules</h3>
+                        <p>Minimum order amount is checked before checkout. Cancellation can be paused without changing existing orders.</p>
+                        <div class="field-grid">
+                            <label>Minimum order amount<p-inputnumber formControlName="minOrderAmount" [min]="0" mode="decimal" [minFractionDigits]="0" [maxFractionDigits]="2" /></label>
+                        </div>
+                        <div class="toggle-row">
+                            <div>
+                                <strong>Allow order cancellation</strong>
+                                <small>Customers and admins can cancel eligible orders.</small>
+                            </div>
+                            <p-toggleswitch formControlName="allowOrderCancellation" />
+                        </div>
+                    </div>
+
+                    <div class="settings-card" *ngIf="activeCategory === 'payment'">
+                        <h3>Payment methods</h3>
+                        <p>At least one method must stay enabled. Checkout and membership purchase respect these switches.</p>
+                        <div class="toggle-row">
+                            <div>
+                                <strong>Cash on Delivery</strong>
+                                <small>Collect payment when the order is delivered.</small>
+                            </div>
+                            <p-toggleswitch formControlName="enableCod" />
+                        </div>
+                        <div class="toggle-row">
+                            <div>
+                                <strong>Online payment</strong>
+                                <small>Allow Razorpay or the server payment fallback.</small>
+                            </div>
+                            <p-toggleswitch formControlName="enableOnline" />
+                        </div>
+                    </div>
+                    <div class="settings-card" *ngIf="activeCategory === 'payment'">
+                        <h3>Gateway status</h3>
+                        <p>Secrets are never stored on this page. Configure them in the server environment.</p>
+                        <div class="status-grid">
+                            <div class="status-card" [class.ok]="integrations.razorpayConfigured">
+                                <i class="pi" [class.pi-check-circle]="integrations.razorpayConfigured" [class.pi-exclamation-circle]="!integrations.razorpayConfigured"></i>
+                                <div>
+                                    <strong>Razorpay</strong>
+                                    <small>{{ integrations.razorpayConfigured ? 'Keys detected' : 'Using server payment fallback' }}</small>
+                                </div>
+                            </div>
+                            <div class="status-card" [class.ok]="integrations.emailConfigured">
+                                <i class="pi" [class.pi-check-circle]="integrations.emailConfigured" [class.pi-exclamation-circle]="!integrations.emailConfigured"></i>
+                                <div>
+                                    <strong>Email delivery</strong>
+                                    <small>{{ integrations.emailConfigured ? 'SMTP credentials detected' : 'Email credentials missing' }}</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-card" *ngIf="activeCategory === 'shipping'">
+                        <h3>Delivery rules</h3>
+                        <p>Cart quotes and product estimates use these values. A free-shipping minimum of 0 keeps the current per-item charge.</p>
+                        <div class="field-grid">
+                            <label>Delivery charge per item<p-inputnumber formControlName="deliveryChargePerItem" [min]="0" /></label>
+                            <label>Estimated delivery days<p-inputnumber formControlName="estimatedDeliveryDays" [min]="1" /></label>
+                            <label>Free shipping minimum<p-inputnumber formControlName="freeShippingMinAmount" [min]="0" /></label>
+                            <label>Default country<input pInputText formControlName="defaultCountry" /></label>
+                        </div>
+                    </div>
+
+                    <div class="settings-card" *ngIf="activeCategory === 'notifications'">
+                        <h3>Customer notifications</h3>
+                        <p>Turn channels on or off without changing the rest of the storefront.</p>
+                        <div class="toggle-row">
+                            <div>
+                                <strong>OTP emails</strong>
+                                <small>Send registration one-time passwords by email.</small>
+                            </div>
+                            <p-toggleswitch formControlName="otpEmailEnabled" />
+                        </div>
+                        <div class="toggle-row">
+                            <div>
+                                <strong>Storefront chat</strong>
+                                <small>Show the customer support widget.</small>
+                            </div>
+                            <p-toggleswitch formControlName="chatSupportEnabled" />
+                        </div>
+                        <div class="toggle-row">
+                            <div>
+                                <strong>Restock notifications</strong>
+                                <small>Allow customers to request alerts for out-of-stock sizes.</small>
+                            </div>
+                            <p-toggleswitch formControlName="restockNotifyEnabled" />
+                        </div>
+                    </div>
+
+                    <div class="settings-card" *ngIf="activeCategory === 'users'">
+                        <h3>Registration policy</h3>
+                        <p>New customer accounts receive the default user role. Admins continue to manage accounts from User Management.</p>
+                        <div class="toggle-row">
+                            <div>
+                                <strong>Allow new registrations</strong>
+                                <small>When disabled, signup and OTP verification are rejected.</small>
+                            </div>
+                            <p-toggleswitch formControlName="allowRegistration" />
+                        </div>
+                        <div class="link-row">
+                            <div>
+                                <strong>Default customer role</strong>
+                                <small>New accounts are created as user. Admin access is assigned separately.</small>
+                            </div>
+                            <a routerLink="/admin/users" class="ghost-link">Open User Management</a>
+                        </div>
+                    </div>
+
+                    <div class="settings-card" *ngIf="activeCategory === 'security'">
+                        <h3>Authentication rules</h3>
+                        <p>These values apply to OTP verification, signup, and password reset.</p>
+                        <div class="field-grid">
+                            <label>OTP expiry (minutes)<p-inputnumber formControlName="otpExpiryMinutes" [min]="1" /></label>
+                            <label>Password minimum length<p-inputnumber formControlName="passwordMinLength" [min]="6" [max]="32" /></label>
+                            <label>Reset token expiry (minutes)<p-inputnumber formControlName="resetTokenExpiryMinutes" [min]="5" /></label>
+                        </div>
+                    </div>
+
+                    <div class="settings-card" *ngIf="activeCategory === 'seo'">
+                        <h3>Search & browser metadata</h3>
+                        <p>Applied to the document title and meta tags when the application loads.</p>
+                        <div class="field-grid">
+                            <label class="wide">Page title<input pInputText formControlName="pageTitle" /></label>
+                            <label class="wide">Meta description<textarea pTextarea formControlName="metaDescription" rows="3"></textarea></label>
+                            <label class="wide">Meta keywords<input pInputText formControlName="metaKeywords" /></label>
+                        </div>
+                    </div>
+                </form>
+
+                <form [formGroup]="membershipForm" *ngIf="activeCategory === 'membership'" class="panel-body">
+                    <div class="settings-card">
+                        <h3>Free trial</h3>
+                        <p>Used when a customer receives their one-time membership trial.</p>
+                        <div class="field-grid">
+                            <label>Trial duration<p-select formControlName="preset" [options]="durationPresets" optionLabel="label" optionValue="value" (onChange)="applyPreset($event.value)" appendTo="body" /></label>
+                            <label>Custom duration<p-inputnumber formControlName="trialDurationValue" [min]="1" /></label>
+                            <label>Duration unit<p-select formControlName="trialDurationUnit" [options]="durationUnits" optionLabel="label" optionValue="value" appendTo="body" /></label>
+                            <label>Expiry warning days<p-inputnumber formControlName="expiryWarningDays" [min]="1" /></label>
+                            <label>Pending payment timeout (minutes)<p-inputnumber formControlName="pendingPaymentTimeoutMinutes" [min]="1" /></label>
+                        </div>
+                    </div>
+                    <div class="settings-card">
+                        <h3>Default trial benefits</h3>
+                        <p>Applied while a membership is in trial status.</p>
+                        <div class="field-grid">
+                            <label>Trial discount %<p-inputnumber formControlName="discountPercentage" [min]="0" [max]="90" /></label>
+                            <label>Trial reward points<p-inputnumber formControlName="rewardPoints" [min]="0" /></label>
+                            <label class="wide">Trial exclusive offers<input pInputText formControlName="exclusiveOffers" /></label>
+                        </div>
+                        <div class="toggle-row">
+                            <div>
+                                <strong>Free shipping during trial</strong>
+                                <small>Waive delivery charges for eligible trial members.</small>
+                            </div>
+                            <p-toggleswitch formControlName="freeShipping" />
+                        </div>
+                        <div class="toggle-row">
+                            <div>
+                                <strong>Member-only product access</strong>
+                                <small>Allow trial members to buy member-only products.</small>
+                            </div>
+                            <p-toggleswitch formControlName="memberOnlyAccess" />
+                        </div>
+                        <div class="link-row">
+                            <div>
+                                <strong>Paid plans</strong>
+                                <small>Create and edit subscription plans from Membership Management.</small>
+                            </div>
+                            <a routerLink="/admin/membership" class="ghost-link">Open Membership</a>
+                        </div>
+                    </div>
+                </form>
+
+                <footer class="panel-actions">
+                    <p-button label="Cancel" icon="pi pi-times" severity="secondary" [outlined]="true" [disabled]="saving || !isDirty" (onClick)="cancelChanges()" />
+                    <p-button label="Save changes" icon="pi pi-check" [loading]="saving" (onClick)="saveCurrent()" />
+                </footer>
+            </div>
+        </div>
+    </div>
+</section>

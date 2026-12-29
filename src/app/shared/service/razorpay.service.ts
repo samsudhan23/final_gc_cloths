@@ -41,13 +41,14 @@ export class RazorpayService {
     customerPhone?: string;
     description?: string;
     prefill?: any;
+    key?: string;
   }): Observable<any> {
     return new Observable((observer) => {
       // Convert amount to paise (Razorpay uses smallest currency unit)
       const amountInPaise = Math.round(options.amount * 100);
 
       const razorpayOptions = {
-        key: this.razorpayKey,
+        key: options.key || this.razorpayKey,
         amount: amountInPaise,
         currency: 'INR',
         name: 'GC CLOTHS',

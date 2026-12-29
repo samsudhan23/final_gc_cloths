@@ -1,0 +1,146 @@
+<div class="membership-admin">
+    <div class="stats">
+        <div><span>Trial users</span><strong>{{ stats.trial || 0 }}</strong></div>
+        <div><span>Active members</span><strong>{{ stats.active || 0 }}</strong></div>
+        <div><span>Expired members</span><strong>{{ stats.expired || 0 }}</strong></div>
+        <div><span>Membership revenue</span><strong>₹{{ stats.revenue || 0 }}</strong></div>
+    </div>
+
+    <p-toolbar styleClass="mb-4">
+        <ng-template #start>
+            <p-button label="New plan" icon="pi pi-plus" (onClick)="openPlan()" />
+        </ng-template>
+        <ng-template #end>
+            <app-admin-settings-link label="Settings" section="membership" />
+        </ng-template>
+    </p-toolbar>
+
+    <p-table [value]="plans" [rows]="5" [paginator]="true">
+        <ng-template #caption><h5 class="m-0">Membership plans</h5></ng-template>
+        <ng-template #header>
+            <tr>
+                <th>Plan</th>
+                <th>Price</th>
+                <th>Duration</th>
+                <th>Discount</th>
+                <th>Shipping</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-plan>
+            <tr>
+                <td>{{ plan.name }}</td>
+                <td>₹{{ plan.price }}</td>
+                <td>{{ plan.durationValue }} {{ plan.durationUnit }}</td>
+                <td>{{ plan.discountPercentage }}%</td>
+                <td>{{ plan.freeShipping ? 'Free' : 'Paid' }}</td>
+                <td><p-tag [value]="plan.isActive ? 'Active' : 'Inactive'" [severity]="plan.isActive ? 'success' : 'danger'" /></td>
+                <td>
+                    <p-button icon="pi pi-pencil" [rounded]="true" [outlined]="true" (onClick)="openPlan(plan)" />
+                    <p-button icon="pi pi-sync" [rounded]="true" [outlined]="true" (onClick)="togglePlan(plan)" />
+                    <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (onClick)="deletePlan(plan)" />
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+
+    <p-table #dt [value]="members" [rows]="10" [paginator]="true" [loading]="loading" [globalFilterFields]="['membershipId']" styleClass="mt-4">
+        <ng-template #caption>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h5 class="m-0">Customer memberships</h5>
+                <div class="flex items-center gap-2">
+                    <app-excel-export-button fileName="memberships" sheetName="Memberships" [columns]="excelColumns" [table]="dt" [rows]="members" />
+                    <p-select [options]="statusOptions" [(ngModel)]="statusFilter" optionLabel="label" optionValue="value" (onChange)="loadMembers()" />
+                    <p-iconfield>
+                        <p-inputicon styleClass="pi pi-search" />
+                        <input pInputText type="text" [(ngModel)]="search" (keyup.enter)="loadMembers()" placeholder="Search name, email, ID" />
+                    </p-iconfield>
+                    <p-button icon="pi pi-refresh" [rounded]="true" [text]="true" (onClick)="refresh()" />
+                </div>
+            </div>
+        </ng-template>
+        <ng-template #header>
+            <tr>
+                <th>Membership ID</th>
+                <th>Customer</th>
+                <th>Status</th>
+                <th>Plan</th>
+                <th>Start</th>
+                <th>Expiry</th>
+                <th>Days left</th>
+                <th>Action</th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-member>
+            <tr>
+                <td>{{ member.membershipId }}</td>
+                <td>
+                    <div>{{ member.user?.name }}</div>
+                    <small>{{ member.user?.email }}</small>
+                </td>
+                <td><p-tag [value]="member.status" [severity]="statusSeverity(member.status)" /></td>
+                <td>{{ member.plan?.name || (member.status === 'trial' ? 'Free Trial' : '—') }}</td>
+                <td>{{ member.startDate | date:'yyyy-MM-dd' }}</td>
+                <td>{{ member.expiryDate | date:'yyyy-MM-dd' }}</td>
+                <td>{{ member.remainingDays }}</td>
+                <td><p-button label="Activate / Extend" size="small" (onClick)="openActivate(member)" /></td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<p-dialog [(visible)]="planDialog" [modal]="true" [header]="editingPlanId ? 'Edit plan' : 'Add plan'" [style]="{ width: '36rem' }">
+    <form [formGroup]="planForm" class="dialog-grid">
+        <div class="wide">
+            <label for="planName">Plan name</label>
+            <input pInputText id="planName" formControlName="name" placeholder="Plan name" />
+        </div>
+        <div>
+            <label for="planPrice">Membership price</label>
+            <p-inputnumber inputId="planPrice" formControlName="price" placeholder="Price" [min]="0" />
+        </div>
+        <div>
+            <label for="planDuration">Duration</label>
+            <p-inputnumber inputId="planDuration" formControlName="durationValue" placeholder="Duration" [min]="1" />
+        </div>
+        <div>
+            <label for="planDurationUnit">Duration unit</label>
+            <p-select inputId="planDurationUnit" formControlName="durationUnit" [options]="[{label:'Days', value:'days'}, {label:'Months', value:'months'}]" optionLabel="label" optionValue="value" appendTo="body" />
+        </div>
+        <div>
+            <label for="planDiscount">Discount percentage</label>
+            <p-inputnumber inputId="planDiscount" formControlName="discountPercentage" placeholder="Discount %" [min]="0" [max]="90" />
+        </div>
+        <div>
+            <label for="planRewards">Reward points</label>
+            <p-inputnumber inputId="planRewards" formControlName="rewardPoints" placeholder="Reward points" [min]="0" />
+        </div>
+        <div class="wide">
+            <label for="planDescription">Plan description</label>
+            <textarea pTextarea id="planDescription" formControlName="description" placeholder="Description"></textarea>
+        </div>
+        <div class="wide">
+            <label for="planOffers">Exclusive offers</label>
+            <textarea pTextarea id="planOffers" formControlName="exclusiveOffers" placeholder="Exclusive offers"></textarea>
+        </div>
+        <div class="check"><p-checkbox formControlName="freeShipping" [binary]="true" inputId="planShip" /><label for="planShip">Free shipping</label></div>
+        <div class="check"><p-checkbox formControlName="memberOnlyAccess" [binary]="true" inputId="planAccess" /><label for="planAccess">Member-only access</label></div>
+        <div class="check"><p-checkbox formControlName="isActive" [binary]="true" inputId="planActive" /><label for="planActive">Active</label></div>
+    </form>
+    <ng-template #footer>
+        <p-button label="Cancel" [text]="true" (onClick)="planDialog = false" />
+        <p-button label="Save" (onClick)="savePlan()" />
+    </ng-template>
+</p-dialog>
+
+<p-dialog [(visible)]="activateDialog" class="ModelDropdownOverlap" [modal]="true" header="Activate or extend membership" [style]="{ width: '28rem' }">
+    <form [formGroup]="activateForm" class="dialog-grid">
+        <p-select formControlName="planId" [options]="plans" optionLabel="name" optionValue="_id" placeholder="Select plan" />
+        <p-inputnumber formControlName="extendDays" placeholder="Extend days" />
+    </form>
+    <ng-template #footer>
+        <p-button label="Cancel" [text]="true" (onClick)="activateDialog = false" />
+        <p-button label="Save" (onClick)="activateMember()" />
+    </ng-template>
+</p-dialog>

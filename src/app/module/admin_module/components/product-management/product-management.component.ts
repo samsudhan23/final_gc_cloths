@@ -131,6 +131,8 @@ export class ProductManagementComponent {
       gender: ['', [Validators.required]],
       price: ['', Validators.required],
       discountPrice: [''],
+      memberPrice: [''],
+      memberOnly: [false],
       sizes: ['', Validators.required],
       sizeStock: this.fb.array([]),
       totalStock: ['', Validators.required],
@@ -444,7 +446,9 @@ export class ProductManagementComponent {
   this.productForm.patchValue({
     ...event,
     gender: event.gender?._id,
-    category: event.category?._id
+    category: event.category?._id,
+    memberOnly: Boolean(event.memberOnly),
+    memberPrice: event.memberPrice ?? ''
   });
 
   // 2️⃣ Trigger gender-based size filtering FIRST
@@ -503,6 +507,10 @@ export class ProductManagementComponent {
       formData.append('careInstruction', FormControlValues.careInstruction);
       if (FormControlValues.discountPrice !== null && FormControlValues.discountPrice !== undefined && FormControlValues.discountPrice !== '') {
         formData.append('discountPrice', FormControlValues.discountPrice.toString());
+      }
+      formData.append('memberOnly', String(!!FormControlValues.memberOnly));
+      if (FormControlValues.memberPrice !== null && FormControlValues.memberPrice !== undefined && FormControlValues.memberPrice !== '') {
+        formData.append('memberPrice', FormControlValues.memberPrice.toString());
       }
       //  FormControlValues.sizes.forEach((val: any) => {
       //   formData.append('sizes[]', val)

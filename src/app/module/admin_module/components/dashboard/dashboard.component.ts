@@ -69,6 +69,22 @@ export class DashboardComponent implements OnInit, OnDestroy {
     { header: 'Purchase amount', field: 'spend', type: 'number' },
     { header: 'Last order', field: 'lastOrder', type: 'date' }
   ];
+  recentMembershipColumns: ExcelColumn[] = [
+    { header: 'Membership', field: 'membershipId' },
+    { header: 'Customer', field: 'name' },
+    { header: 'Email', field: 'email' },
+    { header: 'Plan', field: 'planName' },
+    { header: 'Status', field: 'status' },
+    { header: 'Registered', field: 'createdAt', type: 'date' },
+    { header: 'Expiry', field: 'expiryDate', type: 'date' }
+  ];
+  upcomingExpiryColumns: ExcelColumn[] = [
+    { header: 'Membership', field: 'membershipId' },
+    { header: 'Customer', field: 'name' },
+    { header: 'Plan', field: 'planName' },
+    { header: 'Status', field: 'status' },
+    { header: 'Expiry', field: 'expiryDate', type: 'date' }
+  ];
   range = 'last30';
   fromDate: Date | null = null;
   toDate: Date | null = null;
@@ -89,6 +105,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
   @ViewChild('stockHost') stockHost?: ElementRef<HTMLDivElement>;
   @ViewChild('inventoryHost') inventoryHost?: ElementRef<HTMLDivElement>;
   @ViewChild('paidHost') paidHost?: ElementRef<HTMLDivElement>;
+  @ViewChild('membershipStatusHost') membershipStatusHost?: ElementRef<HTMLDivElement>;
+  @ViewChild('membershipRegHost') membershipRegHost?: ElementRef<HTMLDivElement>;
+  @ViewChild('membershipRevenueHost') membershipRevenueHost?: ElementRef<HTMLDivElement>;
+  @ViewChild('membershipExpiryHost') membershipExpiryHost?: ElementRef<HTMLDivElement>;
 
   private readonly load$ = new Subject<void>();
   private charts: ECharts[] = [];
@@ -203,10 +223,23 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (status === 'Placed' || status === 'Pending' || status === 'COD') {
       return 'warn';
     }
-    if (status === 'Cancelled' || status === 'Failed') {
+    if (status === 'Cancelled' || status === 'Failed' || status === 'expired' || status === 'cancelled') {
       return 'danger';
     }
+    if (status === 'active' || status === 'trial') {
+      return status === 'active' ? 'success' : 'info';
+    }
+    if (status === 'pending_payment') {
+      return 'warn';
+    }
     return 'secondary';
+  }
+
+  membershipStatusLabel(status: string): string {
+    if (status === 'trial') return 'Free trial';
+    if (status === 'pending_payment') return 'Pending payment';
+    if (!status) return '—';
+    return status.charAt(0).toUpperCase() + status.slice(1);
   }
 
   get cards(): any[] {
@@ -223,6 +256,20 @@ export class DashboardComponent implements OnInit, OnDestroy {
       { title: 'Low Stock', value: summary.lowStock?.value ?? 0, growth: summary.lowStock?.growth, hint: `At or below ${summary.lowStock?.threshold ?? 5} units`, icon: 'pi pi-exclamation-triangle', route: '/admin/products' },
       { title: 'Delivered', value: summary.delivered?.value ?? 0, growth: summary.delivered?.growth, hint: 'Delivered in this period', icon: 'pi pi-check-circle', route: '/admin/orders' },
       { title: 'Cancelled', value: summary.cancelled?.value ?? 0, growth: summary.cancelled?.growth, hint: 'Cancelled in this period', icon: 'pi pi-times-circle', route: '/admin/orders' }
+    ];
+  }
+
+  get membershipCards(): any[] {
+    const membership = this.data?.membership;
+    if (!membership) {
+      return [];
+    }
+    return [
+      { title: 'Total Members', value: membership.totalMembers?.value ?? 0, growth: membership.totalMembers?.growth, hint: `${membership.totalMembers?.newInPeriod ?? 0} new in this period`, icon: 'pi pi-id-card', route: '/admin/membership' },
+      { title: 'Active Memberships', value: membership.active?.value ?? 0, growth: membership.active?.growth, hint: `${membership.active?.newInPeriod ?? 0} paid memberships in this period`, icon: 'pi pi-check-circle', route: '/admin/membership' },
+      { title: 'Free Trial Members', value: membership.trial?.value ?? 0, growth: membership.trial?.growth, hint: `${membership.trial?.newInPeriod ?? 0} ${(membership.trial?.newInPeriod ?? 0) === 1 ? 'trial' : 'trials'} started in this period`, icon: 'pi pi-star', route: '/admin/membership' },
+      { title: 'Expired Memberships', value: membership.expired?.value ?? 0, growth: membership.expired?.growth, hint: `${membership.expired?.newInPeriod ?? 0} expired in this period`, icon: 'pi pi-clock', route: '/admin/membership' },
+      { title: 'Membership Revenue', value: this.money(membership.revenue?.value), growth: membership.revenue?.growth, hint: `Lifetime ${this.money(membership.revenue?.lifetime)}`, icon: 'pi pi-wallet', route: '/admin/membership' }
     ];
   }
 
@@ -280,6 +327,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.mount(this.stockHost, charts.lowStock);
     this.mount(this.inventoryHost, charts.inventory);
     this.mount(this.paidHost, charts.paidRate);
+    this.mount(this.membershipStatusHost, charts.membershipStatus);
+    this.mount(this.membershipRegHost, charts.membershipRegistrations);
+    this.mount(this.membershipRevenueHost, charts.membershipRevenue);
+    this.mount(this.membershipExpiryHost, charts.membershipExpiry);
     requestAnimationFrame(() => this.charts.forEach((chart) => {
       try {
         chart.resize();

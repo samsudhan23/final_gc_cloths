@@ -13,6 +13,7 @@ import { catchError, timeout } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ChatConversation, ChatMessage, ChatService } from '../../service/chat.service';
 import { NotificationService } from '../../service/notification.service';
+import { AppSettingsService } from '../../service/app-settings.service';
 import {
   CHAT_FLOW,
   CHAT_FLOW_START,
@@ -77,10 +78,12 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
   constructor(
     private chat: ChatService,
     private notify: NotificationService,
-    private router: Router
+    private router: Router,
+    public appSettings: AppSettingsService
   ) {}
 
   ngOnInit(): void {
+    this.appSettings.loadPublic().subscribe();
     this.chat.initSocket();
     this.chat.refreshUnread();
     this.chat.getSupportStatus().subscribe({

@@ -9,6 +9,7 @@ import { ButtonModule } from 'primeng/button';
 import { OverlayPanel, OverlayPanelModule } from 'primeng/overlaypanel';
 import { AuthenticationService } from '../../pages/service/authentication.service';
 import { ChatService } from '../../shared/service/chat.service';
+import { AppSettingsService } from '../../shared/service/app-settings.service';
 import { Subscription } from 'rxjs';
 @Component({
     selector: 'app-topbar',
@@ -37,7 +38,7 @@ import { Subscription } from 'rxjs';
                         />
                     </g>
                 </svg>
-                <span>GC Cloths</span>
+                <span>{{ appSettings.current().storeName }}</span>
             </a>
         </div>
 
@@ -197,10 +198,12 @@ export class AppTopbar implements OnInit, OnDestroy {
         public layoutService: LayoutService,
         private router: Router,
         private auth: AuthenticationService,
-        private chat: ChatService
+        private chat: ChatService,
+        public appSettings: AppSettingsService
     ) { }
 
     ngOnInit(): void {
+        this.appSettings.loadPublic().subscribe();
         this.chat.initSocket();
         this.chat.refreshUnread();
         this.chatSub = this.chat.unread$.subscribe((n) => (this.chatUnread = n || 0));

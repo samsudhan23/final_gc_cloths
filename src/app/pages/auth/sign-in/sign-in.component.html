@@ -43,7 +43,7 @@
 
         <button type="submit">Login</button>
         <p class="mt-3 mb-0">Forgot your password? <span (click)="showForgotPasswordForm()">Click here</span></p>
-        <p class="mt-1 mb-0">Don't have an account? <span (click)="toggleForm(false)">Sign Up</span></p>
+        <p class="mt-1 mb-0" *ngIf="allowRegistration">Don't have an account? <span (click)="toggleForm(false)">Sign Up</span></p>
       </form>
       }
 
@@ -71,7 +71,7 @@
           </span>
         </div>
         @if (signupForm.get('password')?.invalid && signupForm.get('password')?.touched) {
-        <small class="error">Password must be at least 6 characters</small>
+        <small class="error">Password must be at least {{ passwordMinLength }} characters</small>
         }
 
         <input type="tel" formControlName="phoneNumber" placeholder="Phone Number" required />

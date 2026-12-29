@@ -7,6 +7,8 @@ import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { DeliveryaddressComponent } from '../deliveryaddress/deliveryaddress.component';
 import { UserPersonalInfoComponent } from '../user-personal-info/user-personal-info.component';
+import { MembershipService } from '../../../shared/service/membership.service';
+import { UserService } from '../../admin_module/service/user/user.service';
 
 interface UserProfileSummary {
   name: string;
@@ -49,15 +51,16 @@ interface Address {
 export class UserProfileComponent {
   isLoggedIn: boolean = true;
   user: UserProfileSummary = {
-    name: 'John Doe',
-    email: 'john.doe@example.com',
-    initials: 'JD',
-    avatarUrl: 'https://i.pravatar.cc/120?img=5'
+    name: '',
+    email: '',
+    initials: '',
+    avatarUrl: ''
   };
 
   menuItems: MenuItem[] = [
     { key: 'orders', label: 'Orders', icon: 'pi pi-shopping-bag' },
     { key: 'personal', label: 'My Profile', icon: 'pi pi-user' },
+    { key: 'membership', label: 'Membership', icon: 'pi pi-star' },
     { key: 'addresses', label: 'Addresses', icon: 'pi pi-map-marker' },
     { key: 'signout', label: 'Sign out', icon: 'pi pi-sign-out' }
   ];
@@ -93,7 +96,15 @@ export class UserProfileComponent {
   toastVisible: boolean = false;
   toastMessage: string = '';
 
-  constructor(private auth: AuthenticationService, private fb: FormBuilder, private router: Router,) {
+  membershipSummary: any = null;
+
+  constructor(
+    private auth: AuthenticationService,
+    private fb: FormBuilder,
+    private router: Router,
+    private membershipService: MembershipService,
+    private userService: UserService
+  ) {
 
   }
 
@@ -101,6 +112,8 @@ export class UserProfileComponent {
     const rolePeremission = this.auth?.getCurrentUser()
     if (rolePeremission?.role === 'user') {
       this.isLoggedIn = false;
+      this.loadUserProfile();
+      this.membershipService.refresh().subscribe((membership) => this.membershipSummary = membership);
     } else {
       this.isLoggedIn = true;
     }
@@ -115,6 +128,10 @@ export class UserProfileComponent {
   }
 
   setActiveMenu(menuKey: string): void {
+    if (menuKey === 'membership') {
+      this.router.navigate(['/user/membership']);
+      return;
+    }
     this.activeMenu = menuKey;
   }
 
@@ -208,12 +225,71 @@ export class UserProfileComponent {
   }
 
   onPersonalProfileSaved(data: any): void {
-    // Handle profile saved event from child component
     this.showToast('Profile saved successfully');
-    // Update user data if needed
-    if (data?.fullName) {
-      this.user = { ...this.user, name: data.fullName };
+    const name = data?.name || data?.fullName || this.user.name;
+    this.user = {
+      ...this.user,
+      name,
+      email: data?.email || this.user.email,
+      initials: this.buildInitials(name),
+      avatarUrl: this.resolveAvatarUrl(data?.avatar) || this.user.avatarUrl
+    };
+  }
+
+  private loadUserProfile(): void {
+    const current = this.auth.getCurrentUser() || {};
+    const userId = current._id || current.id;
+    const fallbackName = current.name || current.email?.split('@')[0] || 'User';
+    this.applyUserSummary({
+      name: fallbackName,
+      email: current.email || '',
+      avatar: current.avatar
+    });
+
+    if (!userId) return;
+
+    this.userService.getUserProfile(String(userId)).subscribe({
+      next: (res: any) => {
+        if (res?.result) {
+          this.applyUserSummary(res.result);
+        }
+      },
+      error: () => {
+        this.applyUserSummary({
+          name: fallbackName,
+          email: current.email || '',
+          avatar: ''
+        });
+      }
+    });
+  }
+
+  private applyUserSummary(data: any): void {
+    const name = data?.name || this.user.name || 'User';
+    this.user = {
+      name,
+      email: data?.email || this.user.email || '',
+      initials: this.buildInitials(name),
+      avatarUrl: this.resolveAvatarUrl(data?.avatar)
+    };
+  }
+
+  private resolveAvatarUrl(avatar: any): string {
+    if (!avatar) return '';
+    if (typeof avatar === 'string') return avatar;
+    if (avatar?.data) {
+      return `data:${avatar.contentType || 'image/jpeg'};base64,${avatar.data}`;
     }
+    return '';
+  }
+
+  private buildInitials(name: string): string {
+    const parts = String(name || '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (!parts.length) return 'U';
+    return parts.slice(0, 2).map((part) => part[0].toUpperCase()).join('');
   }
 
   logOut(): void {

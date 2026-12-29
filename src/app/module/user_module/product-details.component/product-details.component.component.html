@@ -34,17 +34,7 @@
             <!-- Price Section with Discount Badge Animation -->
             <div class="price-section animate-scale-in">
                 <div class="price-container">
-                    <div class="current-price">
-                        <span *ngIf="filteredProducts.discountPrice" class="discount-price">
-                            ₹{{ filteredProducts.discountPrice }}
-                        </span>
-                        <span *ngIf="!filteredProducts.discountPrice" class="regular-price">
-                            ₹{{ filteredProducts.price }}
-                        </span>
-                    </div>
-                    <span *ngIf="filteredProducts.discountPrice" class="original-price">
-                        ₹{{ filteredProducts.price }}
-                    </span>
+                    <app-member-price [product]="filteredProducts" [compact]="false"></app-member-price>
                     <span *ngIf="filteredProducts.discountPrice" class="discount-badge">
                         {{ ((filteredProducts.price - filteredProducts.discountPrice) / filteredProducts.price * 100).toFixed(0) }}% OFF
                     </span>
@@ -74,7 +64,7 @@
                 <span *ngIf="!filteredProducts.inStock" class="stock-badge stock-out pulse-animation">
                     <i class="bi bi-x-circle me-1"></i>Out of Stock
                 </span>
-                <span *ngIf="filteredProducts.inStock && filteredProducts.totalStock <= 5" 
+                <span *ngIf="filteredProducts.inStock && filteredProducts.totalStock <= appSettings.lowStockThreshold"
                       class="stock-badge stock-low pulse-animation">
                     <i class="bi bi-exclamation-triangle me-1"></i>Low Stock
                 </span>
@@ -293,8 +283,7 @@
                     <div class="filteredProducts-content text-center p-3">
                         <h6 class="fw-bold">{{ rp.productName }}</h6>
                         <p>
-                            <span *ngIf="rp.discountPrice" class="text-success">₹{{ rp.discountPrice }}</span>
-                            <span [class.text-decoration-line-through]="rp.discountPrice">₹{{ rp.price }}</span>
+                            <app-member-price [product]="rp"></app-member-price>
                         </p>
                         <div>
                             <ng-container *ngFor="let star of [1,2,3,4,5]">

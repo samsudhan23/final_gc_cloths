@@ -19,6 +19,8 @@ import { DeliveryaddressComponent } from '../deliveryaddress/deliveryaddress.com
 import { PaymentComponent } from '../payment/payment.component';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MembershipService } from '../../../shared/service/membership.service';
+import { AppSettingsService } from '../../../shared/service/app-settings.service';
 
 @Component({
   selector: 'app-user-cart',
@@ -84,18 +86,27 @@ export class UserCartComponent {
     private router: Router,
     private productService: AdminProductService,
     private encryptionService: EncryptionService,
-    private confirmationService: ConfirmationService
+    private confirmationService: ConfirmationService,
+    public membershipService: MembershipService,
+    private appSettings: AppSettingsService
   ) {
-
-    const today = new Date();
-    const estimated = new Date(today.setDate(today.getDate() + 7));
-    const options: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short' };
-    this.estimatedDelivery = estimated.toLocaleDateString('en-GB', options);
-
+    this.updateEstimatedDelivery();
   }
   ngOnInit() {
     this.cartFormArray = this.fb.array([]);
+    this.appSettings.loadPublic().subscribe(() => {
+      this.updateEstimatedDelivery();
+      this.calculateTotal();
+    });
+    this.membershipService.refresh().subscribe(() => this.calculateTotal());
     this.getCartList();
+  }
+
+  private updateEstimatedDelivery(): void {
+    const today = new Date();
+    const estimated = new Date(today.setDate(today.getDate() + this.appSettings.current().estimatedDeliveryDays));
+    const options: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short' };
+    this.estimatedDelivery = estimated.toLocaleDateString('en-GB', options);
   }
   trackByCartItem(index: number, item: any): string {
     // Combine both productId and size to make a unique key
@@ -202,20 +213,33 @@ export class UserCartComponent {
     let subtotal = 0;
 
     // Only calculate for selected items
-    this.allCartList.forEach((item) => {
+    let membershipSavings = 0;
+    this.allCartList.forEach((item, index) => {
       const itemId = this.getItemId(item);
       if (this.selectedItems.has(itemId)) {
-        const price = item.productId?.price || 0;
-        const quantity = item.quantity || 1;
-        subtotal += price * quantity;
+        const quantity = this.getItemQuantity(index, item);
+        const membership = this.membershipService.current();
+        const price = membership?.eligible
+          ? this.membershipService.memberPrice(item.productId)
+          : (item.productId?.price || 0);
+        if (membership?.eligible) {
+          membershipSavings += this.membershipService.roundMoney(
+            this.membershipService.memberSavings(item.productId) * quantity
+          );
+        }
+        subtotal += this.membershipService.roundMoney(price * quantity);
       }
     });
 
     this.calculateDeliveryCharge();
 
+    membershipSavings = this.membershipService.roundMoney(membershipSavings);
+    subtotal = this.membershipService.roundMoney(subtotal);
+
     this.totalSelectedPrductCost = {
       subtotal: subtotal,
-      totalCost: subtotal + this.deliveryCharge,
+      membershipSavings,
+      totalCost: this.membershipService.roundMoney(subtotal + this.deliveryCharge),
     };
 
 
@@ -315,10 +339,40 @@ export class UserCartComponent {
       return;
     }
 
-    // User is logged in, proceed with checkout
-    this.checkoutDialogVisible = true;
-    this.checkoutStep = 'address';
-    this.selectedAddress = null;
+    const minOrderAmount = Number(this.appSettings.current().minOrderAmount || 0);
+    const selectedTotal = selectedItems.reduce((sum: number, item: any) => {
+      const price = Number(item.productId?.discountPrice ?? item.productId?.price ?? item.price ?? 0);
+      return sum + price * (item.quantity || 1);
+    }, 0);
+    if (minOrderAmount > 0 && selectedTotal < minOrderAmount) {
+      this.toast.warning(`Minimum order amount is ${this.appSettings.current().currencySymbol}${minOrderAmount}`);
+      return;
+    }
+
+    this.membershipService.quote(selectedItems.map((item: any) => ({
+      productId: item.productId?._id || item.productId,
+      quantity: item.quantity || 1,
+      selectedSize: item.selectedSize
+    }))).subscribe({
+      next: (res) => {
+        const quote = res?.result;
+        if (quote) {
+          this.totalSelectedPrductCost = {
+            subtotal: quote.subtotal,
+            membershipSavings: quote.membershipSavings,
+            deliveryCharge: quote.deliveryCharge,
+            totalCost: quote.totalCost
+          };
+          this.deliveryCharge = quote.deliveryCharge;
+        }
+        this.checkoutDialogVisible = true;
+        this.checkoutStep = 'address';
+        this.selectedAddress = null;
+      },
+      error: (error) => {
+        this.toast.error(error?.error?.message || 'Unable to apply membership pricing');
+      }
+    });
   }
 
   // Close checkout dialog
@@ -367,8 +421,16 @@ export class UserCartComponent {
     this.calculateTotal();
   }
 
+  formatMoney(value: any): string {
+    const amount = this.membershipService.roundMoney(Number(value) || 0);
+    return Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
+  }
+
   /** Unit selling price (discount when present). */
   getUnitSellingPrice(item: any): number {
+    if (this.membershipService.current()?.eligible) {
+      return this.membershipService.memberPrice(item?.productId);
+    }
     const discount = item?.productId?.discountPrice;
     if (discount !== null && discount !== undefined && discount !== '') {
       return Number(discount) || 0;
@@ -519,8 +581,19 @@ export class UserCartComponent {
       }
     });
 
-    // 1 product = 100 INR
-    this.deliveryCharge = totalItems * 100;
+    const membership = this.membershipService.current();
+    const settings = this.appSettings.current();
+    const selectedSubtotal = this.allCartList.reduce((sum, item) => {
+      const itemId = this.getItemId(item);
+      if (!this.selectedItems.has(itemId)) return sum;
+      const price = Number(item.productId?.discountPrice ?? item.productId?.price ?? 0);
+      return sum + price * (item.quantity || 1);
+    }, 0);
+    if ((membership?.eligible && membership.benefits?.freeShipping) || (settings.freeShippingMinAmount > 0 && selectedSubtotal >= settings.freeShippingMinAmount)) {
+      this.deliveryCharge = 0;
+      return;
+    }
+    this.deliveryCharge = totalItems * settings.deliveryChargePerItem;
     console.log('this.deliveryCharge: ', this.deliveryCharge);
   }
 

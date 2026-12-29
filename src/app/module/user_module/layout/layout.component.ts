@@ -23,10 +23,13 @@ import { CartService } from '../../admin_module/service/cartService/cart.service
 import { apiResponse } from '../../../shared/interface/response';
 import { WishlistService } from '../../admin_module/service/wishlistService/wishlist.service';
 import { ChatWidgetComponent } from '../../../shared/components/chat-widget/chat-widget.component';
+import { MembershipService } from '../../../shared/service/membership.service';
+import { AppSettingsService } from '../../../shared/service/app-settings.service';
+import { MemberPriceComponent } from '../../../shared/components/member-price/member-price.component';
 
 @Component({
   selector: 'app-layout',
-  imports: [CommonModule, PopoverModule, BadgeModule, Tooltip, OverlayBadgeModule, AvatarModule, RouterModule, UserFooterComponent, SidebarModule, ButtonModule, RippleModule, StyleClassModule, FormsModule, ChatWidgetComponent],
+  imports: [CommonModule, PopoverModule, BadgeModule, Tooltip, OverlayBadgeModule, AvatarModule, RouterModule, UserFooterComponent, SidebarModule, ButtonModule, RippleModule, StyleClassModule, FormsModule, ChatWidgetComponent, MemberPriceComponent],
   templateUrl: './layout.component.html',
   styleUrl: './layout.component.scss',
   animations: [
@@ -117,10 +120,14 @@ export class LayoutComponent {
     private router: Router,
     private route: ActivatedRoute,
     private cart: CartService,
-    private wishlistService: WishlistService
+    private wishlistService: WishlistService,
+    public membershipService: MembershipService,
+    public appSettings: AppSettingsService
   ) { }
 
   ngOnInit() {
+    this.appSettings.loadPublic().subscribe();
+    this.membershipService.refresh().subscribe();
     this.cart.updateCartLength$.subscribe((res: any) => {
       this.cartLength = res
     })
@@ -135,6 +142,7 @@ export class LayoutComponent {
           this.router.navigate(['/admin']);
         }
       } else if (user?.role === 'user') {
+        this.membershipService.refresh().subscribe();
         // Only navigate if not already on user route (prevents redirect on page refresh)
         if (!this.router.url.startsWith('/user')) {
           this.router.navigate(['/user']);

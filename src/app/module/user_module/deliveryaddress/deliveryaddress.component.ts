@@ -14,6 +14,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
 import { DeliveryAddressService } from '../../admin_module/service/delivery-address/delivery-address.service';
 import { AuthenticationService } from '../../../pages/service/authentication.service';
+import { AppSettingsService } from '../../../shared/service/app-settings.service';
 
 interface Address {
   _id?: string;
@@ -71,8 +72,13 @@ export class DeliveryaddressComponent implements OnInit {
     private toast: ToastrService,
     private confirmationService: ConfirmationService,
     private deliveryAddressService: DeliveryAddressService,
-    private authService: AuthenticationService
+    private authService: AuthenticationService,
+    private appSettings: AppSettingsService
   ) { }
+
+  private defaultCountry(): string {
+    return this.appSettings.current().defaultCountry || 'India';
+  }
 
   ngOnInit() {
     // Get current user ID
@@ -88,6 +94,16 @@ export class DeliveryaddressComponent implements OnInit {
       }
     }
 
+    this.appSettings.loadPublic().subscribe(() => {
+      const country = this.defaultCountry();
+      if (!this.countries.includes(country)) {
+        this.countries = [country, ...this.countries];
+      }
+      if (!this.addressForm.get('country')?.value) {
+        this.addressForm.patchValue({ country });
+      }
+    });
+
     this.addressForm = this.fb.group({
       fullName: ['', [Validators.required, Validators.maxLength(50)]],
       addressLine: ['', [Validators.required, Validators.maxLength(120)]],
@@ -95,7 +111,7 @@ export class DeliveryaddressComponent implements OnInit {
       city: ['', [Validators.required, Validators.maxLength(80)]],
       state: ['', [Validators.required, Validators.maxLength(80)]],
       pincode: ['', [Validators.required, Validators.pattern(/^[0-9]{4,10}$/)]],
-      country: ['India', [Validators.required]],
+      country: [this.defaultCountry(), [Validators.required]],
       phoneNumber: ['', [Validators.required, Validators.pattern(/^[0-9]{10,15}$/)]],
       altPhoneNumber: ['', [Validators.pattern(/^[0-9]{10,15}$/)]],
       isDefault: [false]
@@ -153,7 +169,7 @@ export class DeliveryaddressComponent implements OnInit {
       city: address.city || '',
       state: address.state || '',
       pincode: address.pincode || address.postalCode || '',
-      country: address.country || 'India',
+      country: address.country || this.defaultCountry(),
       phoneNumber: address.phoneNumber || address.phone || '',
       altPhoneNumber: address.altPhoneNumber || address.alternatePhoneNumber || '',
       isDefault: !!address.isDefault
@@ -177,7 +193,7 @@ export class DeliveryaddressComponent implements OnInit {
       city: '',
       state: '',
       pincode: '',
-      country: 'India',
+      country: this.defaultCountry(),
       phoneNumber: '',
       altPhoneNumber: '',
       isDefault: false
@@ -259,7 +275,7 @@ export class DeliveryaddressComponent implements OnInit {
       city: '',
       state: '',
       pincode: '',
-      country: 'India',
+      country: this.defaultCountry(),
       phoneNumber: '',
       altPhoneNumber: '',
       isDefault: false

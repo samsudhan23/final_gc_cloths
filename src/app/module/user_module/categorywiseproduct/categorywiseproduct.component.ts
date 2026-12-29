@@ -19,10 +19,13 @@ import { CategoryService } from '../../admin_module/service/category/category.se
 import { ProductCardSkeletonComponent } from '../../../shared/components/skeletons/product-card-skeleton/product-card-skeleton.component';
 import { FilterSkeletonComponent } from '../../../shared/components/skeletons/filter-skeleton/filter-skeleton.component';
 import { WishlistHeartComponent } from '../../../shared/components/wishlist-heart/wishlist-heart.component';
+import { MemberPriceComponent } from '../../../shared/components/member-price/member-price.component';
+import { MembershipService } from '../../../shared/service/membership.service';
+import { AppSettingsService } from '../../../shared/service/app-settings.service';
 
 @Component({
   selector: 'app-categorywiseproduct',
-  imports: [CommonModule, BadgeModule, AvatarModule, InputTextModule, TabsModule, ButtonModule, RouterModule, QuickViewComponent, FormsModule, CheckboxModule, SliderModule, ProductCardSkeletonComponent, FilterSkeletonComponent, WishlistHeartComponent],
+  imports: [CommonModule, BadgeModule, AvatarModule, InputTextModule, TabsModule, ButtonModule, RouterModule, QuickViewComponent, FormsModule, CheckboxModule, SliderModule, ProductCardSkeletonComponent, FilterSkeletonComponent, WishlistHeartComponent, MemberPriceComponent],
   templateUrl: './categorywiseproduct.component.html',
   styleUrl: './categorywiseproduct.component.scss'
 })
@@ -59,6 +62,7 @@ export class CategorywiseproductComponent {
     private router: Router,
     private route: ActivatedRoute,
     private wishlistService: WishlistService,
+    public appSettings: AppSettingsService
   ) {
 
   }

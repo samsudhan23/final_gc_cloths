@@ -10,10 +10,11 @@ import { BadgeModule } from 'primeng/badge';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TabsModule } from 'primeng/tabs';
+import { MemberPriceComponent } from '../../../shared/components/member-price/member-price.component';
 
 @Component({
   selector: 'app-shop',
-  imports: [CommonModule, BadgeModule, AvatarModule, InputTextModule,TabsModule, ButtonModule, RouterModule],
+  imports: [CommonModule, BadgeModule, AvatarModule, InputTextModule,TabsModule, ButtonModule, RouterModule, MemberPriceComponent],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './shop.component.html',
   styleUrl: './shop.component.scss'

@@ -16,12 +16,15 @@ import { WishlistService } from '../../admin_module/service/wishlistService/wish
 import { EncryptionService } from '../../../shared/service/encryption.service';
 import { QuickViewComponent } from '../../../shared/components/quick-view/quick-view.component';
 import { WishlistHeartComponent } from '../../../shared/components/wishlist-heart/wishlist-heart.component';
+import { MemberPriceComponent } from '../../../shared/components/member-price/member-price.component';
+import { MembershipService } from '../../../shared/service/membership.service';
+import { AppSettingsService } from '../../../shared/service/app-settings.service';
 
 declare function showAlert(): void;
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, BadgeModule, AvatarModule, InputTextModule, Carousel, TabsModule, ButtonModule, RouterModule, QuickViewComponent, WishlistHeartComponent],
+  imports: [CommonModule, BadgeModule, AvatarModule, InputTextModule, Carousel, TabsModule, ButtonModule, RouterModule, QuickViewComponent, WishlistHeartComponent, MemberPriceComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
@@ -61,7 +64,8 @@ export class HomeComponent implements OnInit {
     private toast: ToastrService,
     private category: CategoryService,
     private wishlistService: WishlistService,
-    private encryptionService: EncryptionService
+    private encryptionService: EncryptionService,
+    public appSettings: AppSettingsService
   ) { }
   ngAfterViewInit(): void {
     showAlert();

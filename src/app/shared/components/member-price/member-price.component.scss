@@ -1,0 +1,31 @@
+.member-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.payable {
+  font-weight: 700;
+  color: #111;
+}
+
+.strike {
+  color: #8a8a8a;
+  text-decoration: line-through;
+  font-size: 0.92em;
+}
+
+.save,
+.member-only {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #dd2d65;
+}
+
+.member-only {
+  width: 100%;
+}
