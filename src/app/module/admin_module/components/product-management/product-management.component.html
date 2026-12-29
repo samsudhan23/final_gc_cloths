@@ -168,6 +168,16 @@
                 </div>
 
                 <div>
+                    <label for="memberPrice" class="block font-bold mb-3">Member Price</label>
+                    <input min="0" pKeyFilter="num" formControlName="memberPrice" pInputText id="memberPrice" autocomplete="off" fluid />
+                </div>
+
+                <div class="flex items-center gap-2 mt-4">
+                    <p-checkbox formControlName="memberOnly" [binary]="true" inputId="memberOnly" />
+                    <label for="memberOnly">Member-only product</label>
+                </div>
+
+                <div>
                     <div>
                         <label for="sizes" class="block font-bold mb-3">Sizes</label>
                         <p-multiselect formControlName="sizes" class="multiselect"

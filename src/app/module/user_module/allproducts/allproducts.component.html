@@ -197,7 +197,7 @@
                                         <!-- 🏷 Stock Badge -->
                                         <span *ngIf="!product.inStock" class="badge stock-badge out-stock">Out of
                                             Stock</span>
-                                        <span *ngIf="product.inStock && product.totalStock <= 5"
+                                        <span *ngIf="product.inStock && product.totalStock <= appSettings.lowStockThreshold"
                                             class="badge stock-badge low-stock">Low Stock</span>
 
                                         <!-- Front Image -->
@@ -230,12 +230,7 @@
 
                                         <!-- Price with discount -->
                                         <p class="product-price">
-                                            <span *ngIf="product.discountPrice" class="discount">
-                                                ₹{{ product.discountPrice }}
-                                            </span>
-                                            <span [class.old-price]="product.discountPrice">
-                                                ₹{{ product.price }}
-                                            </span>
+                                            <app-member-price [product]="product"></app-member-price>
                                         </p>
 
                                         <!-- ⭐ Ratings -->

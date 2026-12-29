@@ -28,6 +28,10 @@ export const routes: Routes = [
             { path: 'contactus', component: ContactusComponent },
             { path: 'about', component: AboutComponent },
             { path: 'user-profile', component: UserProfileComponent },
+            {
+                path: 'membership',
+                loadComponent: () => import('./membership/membership.component').then(m => m.MembershipComponent)
+            },
             { path: 'view-order/:orderId', component: ViewOrderPageComponent },
             { path: 'wishlist', component: UserWishlistComponent },
             { path: 'cart', component: UserCartComponent },

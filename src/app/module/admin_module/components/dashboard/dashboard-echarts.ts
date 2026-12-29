@@ -29,6 +29,10 @@ export interface DashboardCharts {
   lowStock: EChartsCoreOption | null;
   inventory: EChartsCoreOption;
   paidRate: EChartsCoreOption;
+  membershipStatus: EChartsCoreOption | null;
+  membershipRegistrations: EChartsCoreOption | null;
+  membershipRevenue: EChartsCoreOption | null;
+  membershipExpiry: EChartsCoreOption | null;
 }
 
 export function buildDashboardCharts(
@@ -49,6 +53,12 @@ export function buildDashboardCharts(
   const orderCount = Number(data?.summary?.orders?.value) || 0;
   const paidOrders = Number(data?.sales?.current?.paidOrders) || 0;
   const paidRate = orderCount ? Math.round((paidOrders / orderCount) * 100) : 0;
+  const membershipStatuses = (data?.membership?.statuses || [])
+    .filter((item: any) => Number(item.count) > 0)
+    .map((item: any) => ({ name: statusLabel(item.status), value: item.count }));
+  const membershipRegistrations = data?.membership?.registrationTrend || [];
+  const membershipRevenue = data?.membership?.revenueTrend || [];
+  const membershipExpiry = (data?.membership?.expiryOverview || []).filter((item: any) => Number(item.count) > 0);
 
   return {
     revenue: hasValue(series, 'revenue')
@@ -80,8 +90,35 @@ export function buildDashboardCharts(
         )
       : null,
     inventory: gaugeChart(inStockRate, 'In stock', '#14b8a6', reducedMotion),
-    paidRate: gaugeChart(paidRate, 'Paid orders', '#6366f1', reducedMotion)
+    paidRate: gaugeChart(paidRate, 'Paid orders', '#6366f1', reducedMotion),
+    membershipStatus: membershipStatuses.length
+      ? donutChart(membershipStatuses, reducedMotion, false)
+      : null,
+    membershipRegistrations: hasValue(membershipRegistrations, 'count')
+      ? areaChart(membershipRegistrations.map((item: any) => item.label), membershipRegistrations.map((item: any) => item.count), 'New memberships', '#8b5cf6', reducedMotion, (value) => `${value} members`)
+      : null,
+    membershipRevenue: hasValue(membershipRevenue, 'revenue')
+      ? areaChart(membershipRevenue.map((item: any) => item.label), membershipRevenue.map((item: any) => item.revenue), 'Membership revenue', '#0ea5e9', reducedMotion, (value) => money(value))
+      : null,
+    membershipExpiry: membershipExpiry.length
+      ? horizontalBar(
+          membershipExpiry.map((item: any) => item.label),
+          membershipExpiry.map((item: any) => item.count),
+          'Memberships',
+          '#fcd34d',
+          '#f59e0b',
+          reducedMotion,
+          (value) => `${value} members`
+        )
+      : null
   };
+}
+
+function statusLabel(status: string): string {
+  if (status === 'trial') return 'Free trial';
+  if (status === 'pending_payment') return 'Pending payment';
+  if (!status) return 'Unknown';
+  return status.charAt(0).toUpperCase() + status.slice(1);
 }
 
 function hasValue(rows: any[], key: string): boolean {

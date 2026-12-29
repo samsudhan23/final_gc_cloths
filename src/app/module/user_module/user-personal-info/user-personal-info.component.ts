@@ -37,10 +37,10 @@ interface UserProfileSummary {
 })
 export class UserPersonalInfoComponent implements OnInit {
   @Input() user: UserProfileSummary = {
-    name: 'John Doe',
-    email: 'john.doe@example.com',
-    initials: 'JD',
-    avatarUrl: 'https://i.pravatar.cc/120?img=5'
+    name: '',
+    email: '',
+    initials: '',
+    avatarUrl: ''
   };
 
   @Output() profileSaved = new EventEmitter<any>();
@@ -87,7 +87,7 @@ export class UserPersonalInfoComponent implements OnInit {
     }
 
     // Initialize avatar display URL
-    this.avatarDisplayUrl = this.user.avatarUrl || 'https://via.placeholder.com/80?text=Avatar';
+    this.avatarDisplayUrl = this.user.avatarUrl || '';
 
     this.personalForm = this.fb.group({
       // Personal information
@@ -146,8 +146,8 @@ export class UserPersonalInfoComponent implements OnInit {
             this.updateAvatarDisplay(userData.avatar);
           } else {
             // Fallback to default avatar
-            this.avatarDisplayUrl = 'https://via.placeholder.com/80?text=Avatar';
-            this.user = { ...this.user, avatarUrl: this.avatarDisplayUrl };
+            this.avatarDisplayUrl = '';
+            this.user = { ...this.user, avatarUrl: '' };
           }
           if (userData.name) {
             this.user = { ...this.user, name: userData.name };
@@ -277,7 +277,7 @@ export class UserPersonalInfoComponent implements OnInit {
 
   resetPersonal(): void {
     this.personalForm.reset({
-      fullName: this.user.name || 'John Doe',
+      fullName: this.user.name || '',
       addressLine1: '',
       streetLocality: '',
       addressLine2: '',

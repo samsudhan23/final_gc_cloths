@@ -1,0 +1,12 @@
+<div class="member-price" [class.compact]="compact">
+    <span class="member-only" *ngIf="product?.memberOnly">Member only</span>
+    <ng-container *ngIf="showMemberPrice; else regularPrice">
+        <span class="payable">₹{{ payable }}</span>
+        <span class="strike">₹{{ selling }}</span>
+        <span class="save">Member price</span>
+    </ng-container>
+    <ng-template #regularPrice>
+        <span *ngIf="product?.discountPrice" class="payable">₹{{ product.discountPrice }}</span>
+        <span [class.strike]="product?.discountPrice">₹{{ product?.price }}</span>
+    </ng-template>
+</div>

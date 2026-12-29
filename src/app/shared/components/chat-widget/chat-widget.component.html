@@ -22,7 +22,7 @@
       <div class="cw__header-main">
         <div class="cw__avatar" aria-hidden="true">GC</div>
         <div>
-          <h3>GC Cloths Support</h3>
+          <h3>{{ appSettings.current().supportTitle }}</h3>
           <p>
             <span class="cw__dot" [class.cw__dot--on]="supportOnline || !agentMode"></span>
             {{ agentMode ? (supportOnline ? 'Agent connected' : 'Waiting for agent') : 'Virtual assistant' }}

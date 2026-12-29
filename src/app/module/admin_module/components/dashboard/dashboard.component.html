@@ -54,6 +54,166 @@
             </button>
         </div>
 
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h3>Membership</h3>
+                    <p>Live membership counts and paid membership revenue for the selected period.</p>
+                </div>
+                <button type="button" (click)="open('/admin/membership')">Open Membership</button>
+            </div>
+            <div class="card-grid membership-grid">
+                <button type="button" class="metric-card" *ngFor="let card of membershipCards" (click)="open(card.route)">
+                    <div class="metric-top">
+                        <span>{{ card.title }}</span>
+                        <i [class]="card.icon"></i>
+                    </div>
+                    <strong>{{ card.value }}</strong>
+                    <small [class.up]="card.growth > 0" [class.down]="card.growth < 0">{{ growthLabel(card.growth) }}</small>
+                    <em>{{ card.hint }}</em>
+                </button>
+            </div>
+        </section>
+
+        <section class="chart-grid">
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h3>Membership status</h3>
+                        <p>Current trial, active, expired, cancelled and pending memberships.</p>
+                    </div>
+                </div>
+                <div #membershipStatusHost class="chart-canvas short" *ngIf="hasPositive(data.membership.statuses, 'count'); else emptyMembershipStatus"></div>
+                <ng-template #emptyMembershipStatus><div class="empty">No membership records yet.</div></ng-template>
+                <ul class="status-list">
+                    <li *ngFor="let item of data.membership.statuses">
+                        <span>{{ membershipStatusLabel(item.status) }}</span>
+                        <strong>{{ item.count }}</strong>
+                    </li>
+                </ul>
+            </div>
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h3>Membership registrations</h3>
+                        <p>New memberships created in this period, grouped by {{ data.membership.granularity }}.</p>
+                    </div>
+                </div>
+                <div #membershipRegHost class="chart-canvas" *ngIf="hasPositive(data.membership.registrationTrend, 'count'); else emptyMembershipReg"></div>
+                <ng-template #emptyMembershipReg><div class="empty">No membership registrations in this period.</div></ng-template>
+            </div>
+        </section>
+
+        <section class="chart-grid">
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h3>Membership revenue</h3>
+                        <p>{{ data.membership.revenue.basis }}</p>
+                    </div>
+                    <div class="compare">
+                        <div>
+                            <span>This period</span>
+                            <strong>{{ money(data.membership.revenue.value) }}</strong>
+                            <small>{{ data.membership.revenue.payments }} paid payments</small>
+                        </div>
+                    </div>
+                </div>
+                <div #membershipRevenueHost class="chart-canvas" *ngIf="hasPositive(data.membership.revenueTrend, 'revenue'); else emptyMembershipRevenue"></div>
+                <ng-template #emptyMembershipRevenue><div class="empty">No paid membership revenue in this period.</div></ng-template>
+            </div>
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h3>Membership expiry overview</h3>
+                        <p>Current memberships grouped by how soon they expire.</p>
+                    </div>
+                </div>
+                <div #membershipExpiryHost class="chart-canvas" *ngIf="hasPositive(data.membership.expiryOverview, 'count'); else emptyMembershipExpiry"></div>
+                <ng-template #emptyMembershipExpiry><div class="empty">No membership expiry data yet.</div></ng-template>
+                <div class="mini-stats">
+                    <span *ngFor="let item of data.membership.expiryOverview">{{ item.label }} {{ item.count }}</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="split">
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h3>Recent membership registrations</h3>
+                        <p>Latest memberships created in the selected period.</p>
+                    </div>
+                    <app-excel-export-button
+                        fileName="recent-memberships"
+                        sheetName="Recent Memberships"
+                        [columns]="recentMembershipColumns"
+                        [rows]="data.membership.recent"
+                    />
+                </div>
+                <div class="table-wrap" *ngIf="data.membership.recent.length; else emptyRecentMemberships">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Membership</th>
+                                <th>Customer</th>
+                                <th>Plan</th>
+                                <th>Status</th>
+                                <th>Registered</th>
+                                <th>Expiry</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let member of data.membership.recent">
+                                <td>{{ member.membershipId }}</td>
+                                <td>{{ member.name }}</td>
+                                <td>{{ member.planName }}</td>
+                                <td><p-tag [value]="membershipStatusLabel(member.status)" [severity]="statusSeverity(member.status)" /></td>
+                                <td>{{ member.createdAt | date:'dd MMM yyyy' }}</td>
+                                <td>{{ member.expiryDate | date:'dd MMM yyyy' }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <ng-template #emptyRecentMemberships><div class="empty">No membership registrations in this period.</div></ng-template>
+            </div>
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h3>Upcoming expiries</h3>
+                        <p>Eligible memberships expiring in the next 30 days.</p>
+                    </div>
+                    <app-excel-export-button
+                        fileName="upcoming-membership-expiries"
+                        sheetName="Upcoming Expiries"
+                        [columns]="upcomingExpiryColumns"
+                        [rows]="data.membership.upcomingExpiries"
+                    />
+                </div>
+                <div class="table-wrap" *ngIf="data.membership.upcomingExpiries.length; else emptyUpcomingExpiry">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Plan</th>
+                                <th>Status</th>
+                                <th>Expiry</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let member of data.membership.upcomingExpiries">
+                                <td>{{ member.name }}</td>
+                                <td>{{ member.planName }}</td>
+                                <td><p-tag [value]="membershipStatusLabel(member.status)" [severity]="statusSeverity(member.status)" /></td>
+                                <td>{{ member.expiryDate | date:'dd MMM yyyy' }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <ng-template #emptyUpcomingExpiry><div class="empty">No memberships expire in the next 30 days.</div></ng-template>
+            </div>
+        </section>
+
         <section class="split">
             <div class="panel">
                 <div class="panel-head">

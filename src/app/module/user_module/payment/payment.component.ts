@@ -1,4 +1,5 @@
-import { Component, Input, Output, EventEmitter, AfterViewInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, AfterViewInit, OnInit } from '@angular/core';
+import { AppSettingsService } from '../../../shared/service/app-settings.service';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { CardModule } from 'primeng/card';
@@ -34,7 +35,7 @@ export interface PaymentData {
   templateUrl: './payment.component.html',
   styleUrls: ['./payment.component.scss']
 })
-export class PaymentComponent implements AfterViewInit {
+export class PaymentComponent implements AfterViewInit, OnInit {
   @Input() selectedAddress: any = null;
   @Input() orderSummary: any = {
     subtotal: 0,
@@ -54,8 +55,35 @@ export class PaymentComponent implements AfterViewInit {
     private razorpayService: RazorpayService,
     private placeOrderService: PlaceOrderService,
     private toast: ToastrService,
-    private router: Router
+    private router: Router,
+    public appSettings: AppSettingsService
   ) { }
+
+  ngOnInit(): void {
+    this.appSettings.loadPublic().subscribe(() => this.syncPaymentMethod());
+    this.syncPaymentMethod();
+  }
+
+  formatMoney(value: any): string {
+    const amount = Math.round((Number(value) || 0) * 100) / 100;
+    return Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
+  }
+
+  get enableOnline(): boolean {
+    return this.appSettings.current().enableOnline !== false;
+  }
+
+  get enableCod(): boolean {
+    return this.appSettings.current().enableCod !== false;
+  }
+
+  private syncPaymentMethod(): void {
+    if (this.paymentMethod === 'online' && !this.enableOnline && this.enableCod) {
+      this.paymentMethod = 'cod';
+    } else if (this.paymentMethod === 'cod' && !this.enableCod && this.enableOnline) {
+      this.paymentMethod = 'online';
+    }
+  }
 
   ngAfterViewInit(): void {
     // Get reference to truck button element
@@ -213,8 +241,16 @@ export class PaymentComponent implements AfterViewInit {
     }
 
     if (this.paymentMethod === 'cod') {
+      if (!this.enableCod) {
+        this.toast.warning('Cash on Delivery is currently disabled');
+        return;
+      }
       this.placeCODOrder();
     } else {
+      if (!this.enableOnline) {
+        this.toast.warning('Online payments are currently disabled');
+        return;
+      }
       this.processOnlinePayment();
     }
   }

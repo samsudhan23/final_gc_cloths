@@ -16,11 +16,14 @@ import { EncryptionService } from '../../../shared/service/encryption.service';
 import { QuickViewComponent } from '../../../shared/components/quick-view/quick-view.component';
 import { WishlistService } from '../../admin_module/service/wishlistService/wishlist.service';
 import { WishlistHeartComponent } from '../../../shared/components/wishlist-heart/wishlist-heart.component';
+import { MemberPriceComponent } from '../../../shared/components/member-price/member-price.component';
+import { MembershipService } from '../../../shared/service/membership.service';
+import { AppSettingsService } from '../../../shared/service/app-settings.service';
 import { CategoryService } from '../../admin_module/service/category/category.service';
 
 @Component({
   selector: 'app-allproducts',
-  imports: [CommonModule, BadgeModule, AvatarModule, InputTextModule, TabsModule, ButtonModule, RouterModule, QuickViewComponent, FormsModule, CheckboxModule, SliderModule, WishlistHeartComponent],
+  imports: [CommonModule, BadgeModule, AvatarModule, InputTextModule, TabsModule, ButtonModule, RouterModule, QuickViewComponent, FormsModule, CheckboxModule, SliderModule, WishlistHeartComponent, MemberPriceComponent],
   templateUrl: './allproducts.component.html',
   styleUrl: './allproducts.component.scss'
 })
@@ -55,6 +58,7 @@ export class AllproductsComponent {
     private router: Router,
     private route: ActivatedRoute,
     private wishlistService: WishlistService,
+    public appSettings: AppSettingsService
   ) {
 
   }

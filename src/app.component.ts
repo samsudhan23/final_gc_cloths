@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { ThemeService } from './app/shared/service/theme.service';
 import { AuthenticationService } from './app/pages/service/authentication.service';
+import { AppSettingsService } from './app/shared/service/app-settings.service';
 
 @Component({
     selector: 'app-root',
@@ -12,7 +13,8 @@ import { AuthenticationService } from './app/pages/service/authentication.servic
 export class AppComponent implements OnInit {
     constructor(
         private auth: AuthenticationService,
-        private theme: ThemeService
+        private theme: ThemeService,
+        private appSettings: AppSettingsService
     ) { }
 
     ngOnInit(): void {
@@ -21,5 +23,6 @@ export class AppComponent implements OnInit {
         if (user?.role) {
             this.theme.setRole(user.role); // admin | user
         }
+        this.appSettings.loadPublic().subscribe();
     }
 }

@@ -390,8 +390,7 @@
                                             <div class="suggestion-details">
                                                 <h6 class="suggestion-title">{{ product.productName }}</h6>
                                                 <p class="suggestion-price">
-                                                    <span *ngIf="product.discountPrice" class="discount-price">₹{{ product.discountPrice }}</span>
-                                                    <span [class.old-price]="product.discountPrice">₹{{ product.price }}</span>
+                                                    <app-member-price [product]="product"></app-member-price>
                                                 </p>
                                                 <span class="suggestion-category">{{ product.category?.categoryName }} • {{ product.gender?.genderName }}</span>
                                             </div>
@@ -544,8 +543,7 @@
                         <div class="suggestion-details-full">
                             <h6 class="suggestion-title-full">{{ product.productName }}</h6>
                             <p class="suggestion-price-full">
-                                <span *ngIf="product.discountPrice" class="discount-price-full">₹{{ product.discountPrice }}</span>
-                                <span [class.old-price-full]="product.discountPrice">₹{{ product.price }}</span>
+                                <app-member-price [product]="product"></app-member-price>
                             </p>
                             <span class="suggestion-category-full">{{ product.category?.categoryName }} • {{ product.gender?.genderName }}</span>
                         </div>
@@ -580,10 +578,14 @@
 </div>
 
 <div class="pt-[6rem]">
+    <div class="membership-expiry-banner" *ngIf="membershipService.current()?.expiryWarning">
+        Your {{ membershipService.current()?.status === 'trial' ? 'free membership' : 'membership' }} expires in {{ membershipService.current()?.remainingDays }} day{{ membershipService.current()?.remainingDays === 1 ? '' : 's' }}. Upgrade now to continue enjoying exclusive benefits.
+        <a routerLink="/user/membership">Upgrade now</a>
+    </div>
     <div class="">
         <router-outlet></router-outlet>
     </div>
     <app-user-footer></app-user-footer>
 </div>
 
-<app-chat-widget></app-chat-widget>
+<app-chat-widget *ngIf="appSettings.current().chatSupportEnabled"></app-chat-widget>

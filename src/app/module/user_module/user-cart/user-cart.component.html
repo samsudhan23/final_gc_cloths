@@ -117,7 +117,7 @@
                                         <span class="text-2xl font-bold text-primary font-heading">
                                             <span class="text-black font-medium">₹</span> {{getLineSellingPrice(i, item)}}
                                         </span>
-                                        @if (item?.productId?.discountPrice) {
+                                        @if (item?.productId?.discountPrice || membershipService.current()?.eligible) {
                                         <span class="text-base text-neutral-500 line-through">
                                             ₹{{getLineOriginalPrice(i, item)}}
                                         </span>
@@ -140,33 +140,33 @@
             </div>
             <!-- @if(allCartList.length > 0){ -->
             <div class="lg:col-span-1">
-                <div class="p-6 top-4 border border-border bg-card rounded-xl">
-                    <h2 class="font-heading font-semibold text-xl text-foreground mb-4">
+                <div class="price-summary-card p-6 top-4 border border-border bg-card rounded-xl">
+                    <h2 class="price-summary-title font-heading font-semibold text-xl text-foreground mb-4">
                         Price Summary
                     </h2>
 
                     <div class="space-y-3">
                         <div class="flex justify-between text-base text-foreground">
                             <span>Subtotal</span>
-                            <span class="font-medium">₹ {{totalSelectedPrductCost.subtotal ?? 0}}</span>
+                            <span class="font-medium">₹ {{ formatMoney(totalSelectedPrductCost.subtotal) }}</span>
                         </div>
 
-                        <!-- <div class="flex justify-between text-base text-tertiary">
-                            <span>Discount</span>
-                            <span class="font-medium">-$20.00</span>
-                        </div> -->
+                        <div class="membership-savings-row" *ngIf="totalSelectedPrductCost.membershipSavings">
+                            <span>Membership savings</span>
+                            <span class="font-medium">₹ {{ formatMoney(totalSelectedPrductCost.membershipSavings) }}</span>
+                        </div>
 
                         <div class="flex justify-between text-base text-foreground">
                             <span>Delivery</span>
                             <span class="font-medium">
-                                ₹ {{deliveryCharge ?? 0}}
+                                ₹ {{ formatMoney(deliveryCharge) }}
                             </span>
                         </div>
 
                         <div class="border-t border-border pt-3 mt-3">
                             <div class="flex justify-between text-lg font-bold text-primary font-heading">
                                 <span>Total</span>
-                                <span>₹ {{totalSelectedPrductCost.totalCost ?? 0}}</span>
+                                <span>₹ {{ formatMoney(totalSelectedPrductCost.totalCost) }}</span>
                             </div>
                         </div>
                     </div>

@@ -6,16 +6,20 @@
             <p-divider></p-divider>
             <div class="summary-row">
                 <span>Subtotal:</span>
-                <span>₹ {{ orderSummary.subtotal ?? 0 }}</span>
+                <span>₹ {{ formatMoney(orderSummary.subtotal) }}</span>
+            </div>
+            <div class="summary-row membership-savings-row" *ngIf="orderSummary.membershipSavings">
+                <span>Membership savings:</span>
+                <span>₹ {{ formatMoney(orderSummary.membershipSavings) }}</span>
             </div>
             <div class="summary-row">
                 <span>Delivery Charge:</span>
-                <span>₹ {{ orderSummary.deliveryCharge ?? 0 }}</span>
+                <span>₹ {{ formatMoney(orderSummary.deliveryCharge) }}</span>
             </div>
             <p-divider></p-divider>
             <div class="summary-row total-row">
                 <span><strong>Total:</strong></span>
-                <span><strong>₹ {{ orderSummary.totalCost ?? 0 }}</strong></span>
+                <span><strong>₹ {{ formatMoney(orderSummary.totalCost) }}</strong></span>
             </div>
         </p-card>
     </div>
@@ -26,7 +30,7 @@
             <p-divider></p-divider>
             <div class="payment-options">
                 <!-- Online Payment Option -->
-                <div class="payment-option" [class.selected]="paymentMethod === 'online'"
+                <div class="payment-option" *ngIf="enableOnline" [class.selected]="paymentMethod === 'online'"
                     (click)="paymentMethod = 'online'">
                     <div class="option-header">
                         <p-radioButton [value]="'online'" [(ngModel)]="paymentMethod" inputId="online-payment">
@@ -53,7 +57,7 @@
                 </div>
 
                 <!-- COD Option -->
-                <div class="payment-option" [class.selected]="paymentMethod === 'cod'" (click)="paymentMethod = 'cod'">
+                <div class="payment-option" *ngIf="enableCod" [class.selected]="paymentMethod === 'cod'" (click)="paymentMethod = 'cod'">
                     <div class="option-header">
                         <p-radioButton [value]="'cod'" [(ngModel)]="paymentMethod" inputId="cod-payment">
                         </p-radioButton>
@@ -68,7 +72,7 @@
                     <div class="option-features" *ngIf="paymentMethod === 'cod'">
                         <div class="feature-item">
                             <i class="pi pi-info-circle"></i>
-                            <span>Pay ₹{{ orderSummary.totalCost ?? 0 }} on delivery</span>
+                            <span>Pay ₹{{ formatMoney(orderSummary.totalCost) }} on delivery</span>
                         </div>
                         <div class="feature-item">
                             <i class="pi pi-truck"></i>

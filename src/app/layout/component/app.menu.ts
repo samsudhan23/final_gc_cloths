@@ -23,7 +23,8 @@ export class AppMenu {
             {
                 label: 'Admin Panel',
                 items: [
-                    { label: 'Dashboard', icon: 'pi pi-fw pi-home', routerLink: ['/admin/dashboard'] }
+                    { label: 'Dashboard', icon: 'pi pi-fw pi-home', routerLink: ['/admin/dashboard'] },
+                    { label: 'Settings', icon: 'pi pi-fw pi-cog', routerLink: ['/admin/settings'] }
                 ]
             },
             {
@@ -47,7 +48,8 @@ export class AppMenu {
                     { label: 'Cart', icon: 'pi pi-fw pi-shopping-cart', routerLink: ['/admin/Cart'] },
                     { label: 'Order Management', icon: 'pi pi-fw pi-truck', routerLink: ['/admin/orders'] },
                     { label: 'Delivery Address', icon: 'pi pi-fw pi-map-marker', routerLink: ['/admin/delivery'] },
-                    { label: 'Chat Support', icon: 'pi pi-fw pi-comments', routerLink: ['/admin/chat-support'] }
+                    { label: 'Chat Support', icon: 'pi pi-fw pi-comments', routerLink: ['/admin/chat-support'] },
+                    { label: 'Membership', icon: 'pi pi-fw pi-star', routerLink: ['/admin/membership'] }
                 ]
             }
             // {
